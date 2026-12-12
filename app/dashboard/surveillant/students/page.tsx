@@ -4,32 +4,24 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NavTitle } from "@/components/ui/nav-title";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import {
-    AlertCircle,
-    FileDown,
-    FileEdit,
-    Loader2,
-    Pencil,
-    Plus,
-    Trash2,
-} from "lucide-react";
+import { AlertCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Student {
@@ -60,16 +52,26 @@ interface CreateStudentForm {
   academicYearId: string;
 }
 
+interface ClassOption {
+  id: string;
+  name: string;
+  level: string;
+}
+
+interface AcademicYearOption {
+  id: string;
+  label: string;
+}
+
 export default function StudentsPage() {
   const [students, setStudents] = useState<Student[]>([]);
-  const [classes, setClasses] = useState<any[]>([]);
-  const [academicYears, setAcademicYears] = useState<any[]>([]);
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [academicYears, setAcademicYears] = useState<AcademicYearOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [createStep, setCreateStep] = useState<1 | 2>(1);
-  const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
   // Custom delete confirmation state
@@ -213,7 +215,6 @@ export default function StudentsPage() {
       academicYearId: "",
     });
     setCreateStep(1);
-    setSelectedStudent(null);
   }
 
   function handleFormChange(
@@ -233,15 +234,7 @@ export default function StudentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
         <NavTitle h1="Students" h2="Manage student enrollments" />
-        <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap sm:justify-end">
-          <Button>
-            <FileDown className="h-4 w-4" />
-            Download template file
-          </Button>
-          <Button>
-            <FileEdit className="h-4 w-4" />
-            Import from file
-          </Button>
+        <div className="flex justify-end">
           <Button
             onClick={() => {
               resetForm();
@@ -581,9 +574,7 @@ export default function StudentsPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => {
-                          setSelectedStudent(student);
-                        }}
+                        onClick={() => {}}
                         disabled
                         title="Edit coming soon"
                       >
