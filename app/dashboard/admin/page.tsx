@@ -133,6 +133,7 @@ export default async function AdminDashboard() {
 
   const recentActivity = [
     ...data.recentAlerts.map((alert) => ({
+      id: `alert-${alert.id}`,
       date: alert.sentAt,
       title: `${alert.student.firstName} ${alert.student.lastName}`,
       description: `Absence alert · ${alert.student.studentCode}`,
@@ -140,6 +141,7 @@ export default async function AdminDashboard() {
       icon: AlertCircle,
     })),
     ...data.recentSessions.map((session) => ({
+      id: `session-${session.id}`,
       date: session.date,
       title: `${session.class.name} attendance ${session.isClosed ? "closed" : "updated"}`,
       description: `${session.period.label} · ${session.slot.toLowerCase()}`,
@@ -491,7 +493,7 @@ export default async function AdminDashboard() {
                 const Icon = activity.icon;
                 return (
                   <Link
-                    key={`${activity.href}-${activity.title}-${activity.date.toISOString()}`}
+                    key={activity.id}
                     href={activity.href}
                     className="flex items-center gap-3 py-3 transition-opacity hover:opacity-70"
                   >

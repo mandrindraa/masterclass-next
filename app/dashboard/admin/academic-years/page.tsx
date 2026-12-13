@@ -377,42 +377,44 @@ export default function AcademicYearsPage() {
                     </span>
                   </TableCell>
                   <TableCell className="text-right">
-                    {year.isActive ? (
+                    <div className="flex justify-end gap-2">
+                      {year.isActive ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={saving}
+                          onClick={() => setYearToEnd(year)}
+                        >
+                          End Year
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={saving}
+                          onClick={() => void updateStatus(year, true)}
+                        >
+                          {saving && (
+                            <Loader2
+                              className="size-4 animate-spin"
+                              aria-hidden="true"
+                            />
+                          )}
+                          Activate
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={saving}
-                        onClick={() => setYearToEnd(year)}
+                        onClick={() => openPeriodEditor(year)}
                       >
-                        End Year
+                        <Pencil className="size-4" aria-hidden="true" />
+                        Edit Periods
                       </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={saving}
-                        onClick={() => void updateStatus(year, true)}
-                      >
-                        {saving && (
-                          <Loader2
-                            className="size-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                        )}
-                        Activate
-                      </Button>
-                    )}
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => openPeriodEditor(year)}
-                    >
-                      <Pencil className="size-4" aria-hidden="true" />
-                      Edit Periods
-                    </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))
@@ -486,7 +488,7 @@ export default function AcademicYearsPage() {
       >
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-card sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Edit periods</DialogTitle>
+            <DialogTitle>Edit Year</DialogTitle>
             <DialogDescription>
               Update labels and dates for {yearToEdit?.label}. Period dates must
               remain within the academic year and not overlap.

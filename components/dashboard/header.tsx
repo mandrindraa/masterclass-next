@@ -88,7 +88,7 @@ interface DashboardSidebarProps {
   role: string;
 }
 
-export function DashboardSidebar({ links }: DashboardSidebarProps) {
+export function DashboardSidebar({ links, role }: DashboardSidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
   const { t } = useLanguage();
@@ -103,27 +103,43 @@ export function DashboardSidebar({ links }: DashboardSidebarProps) {
         collapsed ? "w-20" : "w-64"
       }`}
     >
-      {/* Collapse Button */}
-      <div className="flex items-center justify-end border-b border-border p-2 md:p-4">
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
-          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-          aria-expanded={!collapsed}
-          type="button"
-        >
-          <PanelLeftClose
-            className={`h-5 w-5 transition-transform duration-300 ${
-              collapsed ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      </div>
-
       {/* Navigation */}
       <div className="flex-1 p-2 md:p-4">
+        {/* Workspace Header */}
+        <div className="flex h-17 items-center justify-between border-b border-border px-2 md:px-4">
+          {!collapsed && (
+            <div className="min-w-0 px-1 max-md:hidden">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                Workspace
+              </p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {role === "ADMIN"
+                  ? "Administration"
+                  : role === "TEACHER"
+                    ? "Teaching"
+                    : "Student portal"}
+              </p>
+            </div>
+          )}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className={`flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground ${
+              collapsed ? "ml-auto" : ""
+            }`}
+            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-expanded={!collapsed}
+            type="button"
+          >
+            <PanelLeftClose
+              className={`h-5 w-5 transition-transform duration-300 ${
+                collapsed ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+
         {!collapsed && (
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground max-md:hidden">
+          <h2 className="mt-4 mb-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground max-md:hidden">
             {t("navigation")}
           </h2>
         )}
