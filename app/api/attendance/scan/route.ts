@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest) {
   const session = await auth();
 
-  if (!session || session.user?.role !== Role.SURVEILLANT) {
+  if (!session || session.user?.role !== Role.ADMIN) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
   }
 

@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
+    if (!session || session.user?.role !== Role.ADMIN) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
+    if (!session || session.user?.role !== Role.ADMIN) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 

@@ -1,9 +1,9 @@
-// app/dashboard/surveillant/teachers/[id]/page.tsx
+// app/dashboard/admin/teachers/[id]/page.tsx
 import { auth } from "@/auth";
-import { redirect, notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { Role } from "@/lib/generated/prisma/client";
 import { Card } from "@/components/ui/card";
+import { Role } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { notFound, redirect } from "next/navigation";
 
 export default async function TeacherDetailPage({
   params,
@@ -11,7 +11,7 @@ export default async function TeacherDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT) {
+  if (!session || session.user?.role !== Role.ADMIN) {
     redirect("/dashboard");
   }
 
@@ -39,7 +39,9 @@ export default async function TeacherDetailPage({
         <p className="text-muted-foreground">Phone: {teacher.phone ?? "—"}</p>
         <p className="text-muted-foreground">Status: {teacher.user.status}</p>
         {teacher.validator && (
-          <p className="text-muted-foreground">Validated by: {teacher.validator.email}</p>
+          <p className="text-muted-foreground">
+            Validated by: {teacher.validator.email}
+          </p>
         )}
       </Card>
     </div>

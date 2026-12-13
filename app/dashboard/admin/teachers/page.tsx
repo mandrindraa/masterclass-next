@@ -1,12 +1,12 @@
-// app/dashboard/surveillant/teachers/page.tsx
+// app/dashboard/admin/teachers/page.tsx
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-import { Role, UserStatus } from "@/lib/generated/prisma/client";
-import { TeacherTable } from "./teacher-table";
-import { PaginationComponent } from "@/components/ui/pagination";
 import { NavTitle } from "@/components/ui/nav-title";
+import { PaginationComponent } from "@/components/ui/pagination";
 import { PAGE_SIZE } from "@/constants";
+import { Role, UserStatus } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { TeacherTable } from "./teacher-table";
 
 export default async function TeachersPage({
   searchParams,
@@ -14,7 +14,7 @@ export default async function TeachersPage({
   searchParams: Promise<{ page?: string }>;
 }) {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT) {
+  if (!session || session.user?.role !== Role.ADMIN) {
     redirect("/dashboard");
   }
 
@@ -50,12 +50,15 @@ export default async function TeachersPage({
     <div className="space-y-6">
       <NavTitle h1="Teachers" h2="Manage and validate teacher accounts" />
 
-      <TeacherTable pendingTeachers={pendingTeachers} otherTeachers={otherTeachers} />
+      <TeacherTable
+        pendingTeachers={pendingTeachers}
+        otherTeachers={otherTeachers}
+      />
 
       <PaginationComponent
         page={page}
         totalPages={totalPages}
-        basePath="/dashboard/surveillant/teachers"
+        basePath="/dashboard/admin/teachers"
       />
     </div>
   );

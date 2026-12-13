@@ -4,13 +4,12 @@
  */
 
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { Role } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
@@ -48,7 +47,7 @@ export async function GET(
     if (!student) {
       return NextResponse.json(
         { message: "Student not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -63,20 +62,20 @@ export async function GET(
     console.error("Failed to fetch student:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
+    if (!session || session.user?.role !== Role.ADMIN) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
@@ -91,7 +90,7 @@ export async function PATCH(
     if (!student) {
       return NextResponse.json(
         { message: "Student not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -107,7 +106,7 @@ export async function PATCH(
       if (!classExists || !academicYearExists) {
         return NextResponse.json(
           { message: "Invalid class or academic year" },
-          { status: 400 }
+          { status: 400 },
         );
       }
     }
@@ -147,20 +146,19 @@ export async function PATCH(
     console.error("Failed to update student:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
 export async function DELETE(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await params;
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
+    if (!session || session.user?.role !== Role.ADMIN) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
@@ -171,7 +169,7 @@ export async function DELETE(
     if (!student) {
       return NextResponse.json(
         { message: "Student not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -185,7 +183,7 @@ export async function DELETE(
     console.error("Failed to delete student:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

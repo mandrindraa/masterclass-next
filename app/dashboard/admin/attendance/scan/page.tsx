@@ -11,11 +11,10 @@ export default async function AttendanceScanPage({
   searchParams: Promise<{ sessionId?: string }>;
 }) {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT)
-    redirect("/dashboard");
+  if (!session || session.user?.role !== Role.ADMIN) redirect("/dashboard");
 
   const { sessionId } = await searchParams;
-  if (!sessionId) redirect("/dashboard/surveillant/attendance");
+  if (!sessionId) redirect("/dashboard/admin/attendance");
 
   const attendanceSession = await prisma.attendanceSession.findUnique({
     where: { id: sessionId },
@@ -34,7 +33,7 @@ export default async function AttendanceScanPage({
     },
   });
 
-  if (!attendanceSession) redirect("/dashboard/surveillant/attendance");
+  if (!attendanceSession) redirect("/dashboard/admin/attendance");
 
   return (
     <div className="space-y-6">

@@ -4,26 +4,23 @@
  */
 
 import { auth } from "@/auth";
+import { Prisma, Role } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@/lib/generated/prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
-      return NextResponse.json(
-        { message: "Unauthorized" },
-        { status: 403 }
-      );
+    if (!session || session.user?.role !== Role.ADMIN) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const classId = searchParams.get("classId");
     const academicYearId = searchParams.get("academicYearId");
 
-    const whereClause: any = {};
+    const whereClause: Prisma.StudentWhereInput = {};
     if (classId) whereClause.classId = classId;
     if (academicYearId) whereClause.academicYearId = academicYearId;
 
@@ -58,7 +55,7 @@ export async function GET(req: NextRequest) {
     console.error("Failed to fetch students:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -67,27 +64,18 @@ export async function POST(req: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
-      return NextResponse.json(
-        { message: "Unauthorized" },
-        { status: 403 }
-      );
+    if (!session || session.user?.role !== Role.ADMIN) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
     const body = await req.json();
-    const {
-      firstName,
-      lastName,
-      email,
-      birthDate,
-      classId,
-      academicYearId,
-    } = body;
+    const { firstName, lastName, email, birthDate, classId, academicYearId } =
+      body;
 
     if (!firstName || !lastName || !email || !classId || !academicYearId) {
       return NextResponse.json(
         { message: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -100,7 +88,7 @@ export async function POST(req: NextRequest) {
     if (!classExists || !academicYearExists) {
       return NextResponse.json(
         { message: "Class or academic year not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -135,7 +123,7 @@ export async function POST(req: NextRequest) {
     if (existingUser) {
       return NextResponse.json(
         { message: "Email already in use" },
-        { status: 409 }
+        { status: 409 },
       );
     }
 
@@ -144,7 +132,7 @@ export async function POST(req: NextRequest) {
       const user = await tx.user.create({
         data: {
           email,
-          passwordHash: "", // Students registered by surveillant have empty password
+          passwordHash: "", // Students registered by an admin have an empty password
           role: Role.STUDENT,
           status: "ACTIVE",
         },
@@ -189,7 +177,7 @@ export async function POST(req: NextRequest) {
     console.error("Failed to create student:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

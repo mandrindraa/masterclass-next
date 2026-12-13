@@ -7,8 +7,7 @@ import { AttendanceForm } from "./attendance-form";
 
 export default async function AttendancePage() {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT)
-    redirect("/dashboard");
+  if (!session || session.user?.role !== Role.ADMIN) redirect("/dashboard");
 
   const [academicYear, recentSessions] = await Promise.all([
     prisma.academicYear.findFirst({
@@ -59,7 +58,9 @@ export default async function AttendancePage() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Recent sessions</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            Recent sessions
+          </h2>
           <p className="text-sm text-muted-foreground">
             Review the attendance sessions recorded by the school.
           </p>

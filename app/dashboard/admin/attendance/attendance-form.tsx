@@ -37,9 +37,7 @@ export function AttendanceForm({ academicYear, classes }: AttendanceFormProps) {
       const data = await response.json();
       if (!response.ok)
         throw new Error(data.message || "Unable to start session");
-      router.push(
-        `/dashboard/surveillant/attendance/scan?sessionId=${data.id}`,
-      );
+      router.push(`/dashboard/admin/attendance/scan?sessionId=${data.id}`);
     } catch (caughtError) {
       setError(
         caughtError instanceof Error

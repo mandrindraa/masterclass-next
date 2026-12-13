@@ -14,12 +14,12 @@ export default async function Users({
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const [counts, users] = await Promise.all([
-    prisma.user.count({ where: { role: { not: Role.SURVEILLANT } } }),
+    prisma.user.count({ where: { role: { not: Role.ADMIN } } }),
     prisma.user.findMany({
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       where: {
-        role: { not: Role.SURVEILLANT },
+        role: { not: Role.ADMIN },
       },
     }),
   ]);
@@ -40,7 +40,7 @@ export default async function Users({
           })}
         </Card>
         <PaginationComponent
-          basePath="/dashboard/surveillant/users"
+          basePath="/dashboard/admin/users"
           page={page}
           totalPages={totalPages}
         />

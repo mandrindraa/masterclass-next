@@ -1,21 +1,21 @@
-// app/dashboard/surveillant/teachers/actions.ts
+// app/dashboard/admin/teachers/actions.ts
 "use server";
 
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { Role, UserStatus } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
-async function requireSurveillant() {
+async function requireAdmin() {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT) {
+  if (!session || session.user?.role !== Role.ADMIN) {
     throw new Error("Unauthorized");
   }
   return session;
 }
 
 export async function validateTeacher(teacherId: string) {
-  const session = await requireSurveillant();
+  const session = await requireAdmin();
 
   await prisma.teacher.update({
     where: { id: teacherId },
@@ -26,11 +26,11 @@ export async function validateTeacher(teacherId: string) {
     },
   });
 
-  revalidatePath("/dashboard/surveillant/teachers");
+  revalidatePath("/dashboard/admin/teachers");
 }
 
 export async function rejectTeacher(teacherId: string) {
-  await requireSurveillant();
+  await requireAdmin();
 
   await prisma.teacher.update({
     where: { id: teacherId },
@@ -39,5 +39,5 @@ export async function rejectTeacher(teacherId: string) {
     },
   });
 
-  revalidatePath("/dashboard/surveillant/teachers");
+  revalidatePath("/dashboard/admin/teachers");
 }

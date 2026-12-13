@@ -1,14 +1,19 @@
-// app/dashboard/surveillant/teachers/teacher-table.tsx
+// app/dashboard/admin/teachers/teacher-table.tsx
 "use client";
 
-import { useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from "@/components/ui/table";
-import { validateTeacher, rejectTeacher } from "./actions";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { rejectTeacher, validateTeacher } from "./actions";
 
 type TeacherRow = {
   id: string;
@@ -27,12 +32,11 @@ export function TeacherTable({
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
-
   const renderRow = (t: TeacherRow) => (
     <TableRow
       key={t.id}
       className="border-border hover:bg-muted cursor-pointer"
-      onClick={() => router.push(`/dashboard/surveillant/teachers/${t.id}`)}
+      onClick={() => router.push(`/dashboard/admin/teachers/${t.id}`)}
     >
       <TableCell className="text-foreground font-medium">
         {t.firstName} {t.lastName}
@@ -76,7 +80,9 @@ export function TeacherTable({
                 <TableHead className="text-foreground">Name</TableHead>
                 <TableHead className="text-foreground">Email</TableHead>
                 <TableHead className="text-foreground">Status</TableHead>
-                <TableHead className="text-foreground text-right">Actions</TableHead>
+                <TableHead className="text-foreground text-right">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -84,7 +90,10 @@ export function TeacherTable({
                 pendingTeachers.map(renderRow)
               ) : (
                 <TableRow className="border-border">
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-6">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center text-muted-foreground py-6"
+                  >
                     No teacher pending for validation
                   </TableCell>
                 </TableRow>
@@ -95,7 +104,9 @@ export function TeacherTable({
       </div>
 
       <div>
-        <h2 className="text-lg font-semibold text-foreground mb-2">All teachers</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-2">
+          All teachers
+        </h2>
         <Card className="bg-card border-border overflow-hidden">
           <Table>
             <TableHeader>

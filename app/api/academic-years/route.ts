@@ -4,19 +4,16 @@
  */
 
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { Role } from "@/lib/generated/prisma/client";
-import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
-      return NextResponse.json(
-        { message: "Unauthorized" },
-        { status: 403 }
-      );
+    if (!session || session.user?.role !== Role.ADMIN) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
     const years = await prisma.academicYear.findMany({
@@ -30,7 +27,7 @@ export async function GET(req: NextRequest) {
     console.error("Failed to fetch academic years:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -39,11 +36,8 @@ export async function POST(req: NextRequest) {
   try {
     const session = await auth();
 
-    if (!session || session.user?.role !== Role.SURVEILLANT) {
-      return NextResponse.json(
-        { message: "Unauthorized" },
-        { status: 403 }
-      );
+    if (!session || session.user?.role !== Role.ADMIN) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -52,7 +46,7 @@ export async function POST(req: NextRequest) {
     if (!label || !periodType || !startDate || !endDate) {
       return NextResponse.json(
         { message: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -74,7 +68,7 @@ export async function POST(req: NextRequest) {
     console.error("Failed to create academic year:", error);
     return NextResponse.json(
       { message: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

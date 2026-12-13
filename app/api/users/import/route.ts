@@ -1,6 +1,6 @@
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { Role, UserStatus } from "@/lib/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
 import { parse } from "csv-parse/sync";
 import { NextResponse } from "next/server";
 
@@ -30,7 +30,7 @@ interface ImportStudentRow {
 
 export async function POST(request: Request) {
   const session = await auth();
-  if (!session || session.user?.role !== Role.SURVEILLANT) {
+  if (!session || session.user?.role !== Role.ADMIN) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 403 });
   }
 
@@ -177,7 +177,9 @@ export async function POST(request: Request) {
         select: { email: true },
       }),
     ]);
-    const classesById = new Map(classes.map((schoolClass) => [schoolClass.id, schoolClass]));
+    const classesById = new Map(
+      classes.map((schoolClass) => [schoolClass.id, schoolClass]),
+    );
     const yearsById = new Set(academicYears.map((year) => year.id));
     const existingEmails = new Set(
       existingUsers.map((user) => user.email.toLowerCase()),
@@ -188,19 +190,27 @@ export async function POST(request: Request) {
       if (!schoolClass) {
         errors.push(`Row ${row.rowNumber}: classId was not found.`);
       } else if (schoolClass.academicYearId !== row.academicYearId) {
-        errors.push(`Row ${row.rowNumber}: classId does not belong to academicYearId.`);
+        errors.push(
+          `Row ${row.rowNumber}: classId does not belong to academicYearId.`,
+        );
       }
       if (!yearsById.has(row.academicYearId)) {
         errors.push(`Row ${row.rowNumber}: academicYearId was not found.`);
       }
       if (existingEmails.has(row.email)) {
-        errors.push(`Row ${row.rowNumber}: email ${row.email} is already in use.`);
+        errors.push(
+          `Row ${row.rowNumber}: email ${row.email} is already in use.`,
+        );
       }
     }
 
     if (errors.length > 0) {
       return NextResponse.json(
-        { message: "No students were imported. Fix the following rows and try again:", errors },
+        {
+          message:
+            "No students were imported. Fix the following rows and try again:",
+          errors,
+        },
         { status: 400 },
       );
     }

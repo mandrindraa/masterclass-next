@@ -120,7 +120,7 @@ export function ScannerView({
       setIsClosing(false);
       return;
     }
-    router.push("/dashboard/surveillant/attendance");
+    router.push("/dashboard/admin/attendance");
   }
 
   return (
@@ -167,7 +167,9 @@ export function ScannerView({
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h2 className="font-semibold text-foreground">Scanned students</h2>
-            <p className="text-sm text-muted-foreground">{records.length} recorded</p>
+            <p className="text-sm text-muted-foreground">
+              {records.length} recorded
+            </p>
           </div>
           <CheckCircle2 className="h-5 w-5 text-foreground" />
         </div>
@@ -181,7 +183,9 @@ export function ScannerView({
                 <p className="text-sm text-foreground">
                   {record.firstName} {record.lastName}
                 </p>
-                <p className="text-xs text-muted-foreground">{record.studentCode}</p>
+                <p className="text-xs text-muted-foreground">
+                  {record.studentCode}
+                </p>
               </div>
               <span className="text-xs text-foreground">Present</span>
             </div>

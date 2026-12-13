@@ -10,14 +10,12 @@ export default async function DashboardPage() {
 
   const role = session.user?.role as string;
 
-  if (role === "SURVEILLANT") {
-    redirect("/dashboard/surveillant");
+  if (role === "ADMIN") {
+    redirect("/dashboard/admin");
   } else if (role === "TEACHER") {
     redirect("/dashboard/teacher");
   } else if (role === "STUDENT") {
     redirect("/dashboard/student");
-  } else if (role === "ADMIN") {
-    redirect("/dashboard/admin");
   }
 
   redirect("/login");
