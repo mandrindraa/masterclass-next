@@ -58,9 +58,18 @@ export default async function TeacherDetailPage({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-foreground">
-          {teacher.firstName} {teacher.lastName}
-        </h1>
+        <div className="flex justify-between">
+          <h1 className="text-3xl font-bold text-foreground">
+            {teacher.firstName} {teacher.lastName}
+          </h1>
+          <Link
+            href="/dashboard/admin/teachers"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to teachers
+          </Link>
+        </div>
         <p className="text-sm text-muted-foreground">
           Teacher profile · Read-only
         </p>
@@ -196,14 +205,6 @@ export default async function TeacherDetailPage({
           </table>
         </div>
       </Card>
-
-      <Link
-        href="/dashboard/admin/teachers"
-        className={buttonVariants({ variant: "outline" })}
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to teachers
-      </Link>
     </div>
   );
 }

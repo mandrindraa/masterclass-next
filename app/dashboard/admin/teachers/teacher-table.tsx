@@ -3,6 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
     Table,
     TableBody,
@@ -11,8 +12,9 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { rejectTeacher, validateTeacher } from "./actions";
 
 type TeacherRow = {
@@ -31,6 +33,19 @@ export function TeacherTable({
 }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTerm(e.target.value);
+  };
+
+  const matchesSearch = (teacher: TeacherRow) =>
+    `${teacher.firstName} ${teacher.lastName} ${teacher.user.email}`
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+  const filteredPendingTeachers = pendingTeachers.filter(matchesSearch);
+  const filteredOtherTeachers = otherTeachers.filter(matchesSearch);
 
   const renderRow = (t: TeacherRow) => (
     <TableRow
@@ -44,25 +59,35 @@ export function TeacherTable({
       <TableCell className="text-muted-foreground">{t.user.email}</TableCell>
       <TableCell className="text-muted-foreground">{t.user.status}</TableCell>
       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
-        {t.user.status === "PENDING" && (
-          <div className="flex justify-end gap-2">
-            <Button
-              size="sm"
-              disabled={isPending}
-              onClick={() => startTransition(() => validateTeacher(t.id))}
-            >
-              Validate
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={isPending}
-              onClick={() => startTransition(() => rejectTeacher(t.id))}
-            >
-              Reject
-            </Button>
-          </div>
-        )}
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push(`/dashboard/admin/teachers/${t.id}`)}
+            title="View teacher profile"
+          >
+            <Eye className="h-4 w-4" />
+          </Button>
+          {t.user.status === "PENDING" && (
+            <>
+              <Button
+                size="sm"
+                disabled={isPending}
+                onClick={() => startTransition(() => validateTeacher(t.id))}
+              >
+                Validate
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => startTransition(() => rejectTeacher(t.id))}
+              >
+                Reject
+              </Button>
+            </>
+          )}
+        </div>
       </TableCell>
     </TableRow>
   );
@@ -86,8 +111,8 @@ export function TeacherTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {pendingTeachers.length > 0 ? (
-                pendingTeachers.map(renderRow)
+              {filteredPendingTeachers.length > 0 ? (
+                filteredPendingTeachers.map(renderRow)
               ) : (
                 <TableRow className="border-border">
                   <TableCell
@@ -108,6 +133,13 @@ export function TeacherTable({
           All teachers
         </h2>
         <Card className="bg-card border-border overflow-hidden">
+          <div className="p-4">
+            <Input
+              placeholder="Search teachers..."
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </div>
           <Table>
             <TableHeader>
               <TableRow className="border-border">
@@ -117,7 +149,20 @@ export function TeacherTable({
                 <TableHead className="text-foreground text-right" />
               </TableRow>
             </TableHeader>
-            <TableBody>{otherTeachers.map(renderRow)}</TableBody>
+            <TableBody>
+              {filteredOtherTeachers.length > 0 ? (
+                filteredOtherTeachers.map(renderRow)
+              ) : (
+                <TableRow className="border-border">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center text-muted-foreground py-6"
+                  >
+                    No teachers found
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
           </Table>
         </Card>
       </div>
