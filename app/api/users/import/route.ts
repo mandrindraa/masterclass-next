@@ -13,6 +13,7 @@ const csvHeaders = [
   "classId",
   "academicYearId",
   "email",
+  "role",
 ] as const;
 
 const maxFileSize = 1_000_000;
@@ -26,6 +27,7 @@ interface ImportStudentRow {
   birthDate: Date | null;
   classId: string;
   academicYearId: string;
+  role: Role;
 }
 
 export async function POST(request: Request) {
@@ -113,11 +115,32 @@ export async function POST(request: Request) {
       const classId = values.classId.trim();
       const academicYearId = values.academicYearId.trim();
       const birthDateText = values.birthDate.trim();
+      const roleText = values.role.trim().toUpperCase();
+      const role =
+        roleText === "TEACHER"
+          ? Role.TEACHER
+          : roleText === "ADMIN"
+            ? Role.ADMIN
+            : roleText === "STUDENT"
+              ? Role.STUDENT
+              : null;
       let birthDate: Date | null = null;
 
-      if (!firstName || !lastName || !email || !classId || !academicYearId) {
+      if (!role) {
         errors.push(
-          `Row ${rowNumber}: firstName, lastName, email, classId, and academicYearId are required.`,
+          `Row ${rowNumber}: role must be STUDENT, TEACHER, or ADMIN.`,
+        );
+        return;
+      }
+      if (!firstName || !lastName || !email) {
+        errors.push(
+          `Row ${rowNumber}: firstName, lastName, and email are required.`,
+        );
+        return;
+      }
+      if (role === Role.STUDENT && (!classId || !academicYearId)) {
+        errors.push(
+          `Row ${rowNumber}: student rows require classId and academicYearId.`,
         );
         return;
       }
@@ -148,8 +171,10 @@ export async function POST(request: Request) {
         birthDate = parsedDate;
       }
 
-      classIds.add(classId);
-      academicYearIds.add(academicYearId);
+      if (role === Role.STUDENT) {
+        classIds.add(classId);
+        academicYearIds.add(academicYearId);
+      }
       rows.push({
         rowNumber,
         firstName,
@@ -158,6 +183,7 @@ export async function POST(request: Request) {
         birthDate,
         classId,
         academicYearId,
+        role,
       });
     });
 
@@ -186,16 +212,18 @@ export async function POST(request: Request) {
     );
 
     for (const row of rows) {
-      const schoolClass = classesById.get(row.classId);
-      if (!schoolClass) {
-        errors.push(`Row ${row.rowNumber}: classId was not found.`);
-      } else if (schoolClass.academicYearId !== row.academicYearId) {
-        errors.push(
-          `Row ${row.rowNumber}: classId does not belong to academicYearId.`,
-        );
-      }
-      if (!yearsById.has(row.academicYearId)) {
-        errors.push(`Row ${row.rowNumber}: academicYearId was not found.`);
+      if (row.role === Role.STUDENT) {
+        const schoolClass = classesById.get(row.classId);
+        if (!schoolClass) {
+          errors.push(`Row ${row.rowNumber}: classId was not found.`);
+        } else if (schoolClass.academicYearId !== row.academicYearId) {
+          errors.push(
+            `Row ${row.rowNumber}: classId does not belong to academicYearId.`,
+          );
+        }
+        if (!yearsById.has(row.academicYearId)) {
+          errors.push(`Row ${row.rowNumber}: academicYearId was not found.`);
+        }
       }
       if (existingEmails.has(row.email)) {
         errors.push(
@@ -226,49 +254,55 @@ export async function POST(request: Request) {
 
     await prisma.$transaction(async (transaction) => {
       for (const row of rows) {
-        const studentCode = `STU-${year}-${String(nextCodeNumber).padStart(5, "0")}`;
-        nextCodeNumber += 1;
         const user = await transaction.user.create({
           data: {
             email: row.email,
             passwordHash: "",
-            role: Role.STUDENT,
+            role: row.role,
             status: UserStatus.ACTIVE,
           },
           select: { id: true },
         });
-        await transaction.student.create({
-          data: {
-            userId: user.id,
-            firstName: row.firstName,
-            lastName: row.lastName,
-            studentCode,
-            birthDate: row.birthDate,
-            classId: row.classId,
-            academicYearId: row.academicYearId,
-          },
-        });
+
+        if (row.role === Role.STUDENT) {
+          const studentCode = `STU-${year}-${String(nextCodeNumber).padStart(5, "0")}`;
+          nextCodeNumber += 1;
+          await transaction.student.create({
+            data: {
+              userId: user.id,
+              firstName: row.firstName,
+              lastName: row.lastName,
+              studentCode,
+              birthDate: row.birthDate,
+              classId: row.classId,
+              academicYearId: row.academicYearId,
+            },
+          });
+        } else if (row.role === Role.TEACHER) {
+          await transaction.teacher.create({
+            data: {
+              userId: user.id,
+              firstName: row.firstName,
+              lastName: row.lastName,
+            },
+          });
+        }
       }
     });
 
-    const createdStudents = await prisma.student.findMany({
-      where: { user: { email: { in: rows.map((row) => row.email) } } },
-      include: {
-        user: { select: { email: true, status: true } },
-        class: { select: { name: true, level: true } },
-        academicYear: { select: { label: true } },
-      },
-      orderBy: { lastName: "asc" },
-    });
+    const importedCount = rows.length;
 
     return NextResponse.json(
-      { importedCount: createdStudents.length, students: createdStudents },
+      {
+        importedCount,
+        users: rows.map((row) => ({ email: row.email, role: row.role })),
+      },
       { status: 201 },
     );
   } catch (error) {
     console.error("Failed to import students:", error);
     return NextResponse.json(
-      { message: "Student import failed. No students were imported." },
+      { message: "User import failed. No users were imported." },
       { status: 500 },
     );
   }

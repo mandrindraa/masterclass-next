@@ -1,2 +1,2 @@
-userId,firstName,lastName,studentCode,birthDate,classId,academicYearId,email
-,,,,,,,
+userId,firstName,lastName,studentCode,birthDate,classId,academicYearId,email,role
+,,,,,,,,STUDENT

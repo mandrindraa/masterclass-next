@@ -134,6 +134,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    scrollbar-gutter: stable;
   }
 
   .dark {
