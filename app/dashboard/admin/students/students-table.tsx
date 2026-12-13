@@ -10,7 +10,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader2, Eye, Trash2 } from "lucide-react";
+import { Eye, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { Student } from "./types";
 
@@ -58,7 +58,9 @@ export function StudentsTable({
               <TableRow
                 key={student.id}
                 className="border-border hover:bg-muted cursor-pointer"
-                onClick={() => router.push(`/dashboard/admin/students/${student.id}`)}
+                onClick={() =>
+                  router.push(`/dashboard/admin/students/${student.id}`)
+                }
               >
                 <TableCell className="text-foreground font-medium">
                   {student.firstName} {student.lastName}
@@ -79,11 +81,16 @@ export function StudentsTable({
                   {student.gender === "MALE" ? "Male" : "Female"}
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-2" onClick={(event) => event.stopPropagation()}>
+                  <div
+                    className="flex justify-end gap-2"
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => router.push(`/dashboard/admin/students/${student.id}`)}
+                      onClick={() =>
+                        router.push(`/dashboard/admin/students/${student.id}`)
+                      }
                       title="View student profile"
                     >
                       <Eye className="h-4 w-4" />
