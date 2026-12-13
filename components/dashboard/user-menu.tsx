@@ -26,11 +26,17 @@ function useMounted() {
 
 interface UserMenuProps {
   userEmail?: string;
+  displayName?: string;
   role?: string;
   links: { label: string; href: string; icon: React.ReactNode }[];
 }
 
-export function UserMenu({ userEmail, role, links }: UserMenuProps) {
+export function UserMenu({
+  userEmail,
+  displayName,
+  role,
+  links,
+}: UserMenuProps) {
   const { theme, setTheme } = useTheme();
   const { t } = useLanguage();
   const mounted = useMounted();
@@ -38,12 +44,20 @@ export function UserMenu({ userEmail, role, links }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex size-11 items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Open account menu for ${userEmail ?? "current user"}`}
+        className="flex min-h-11 items-center justify-center rounded-xl border border-transparent px-1 outline-none transition-colors hover:border-border hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring md:px-2"
+        aria-label={`Open account menu for ${displayName ?? userEmail ?? "current user"}`}
       >
         <Menu className="size-5 md:hidden" aria-hidden="true" />
-        <span className="max-md:hidden">
-          <Avatar email={userEmail} />
+        <span className="hidden items-center gap-2.5 md:flex">
+          <Avatar email={userEmail} className="size-9" />
+          <span className="hidden min-w-0 text-left xl:block">
+            <span className="block max-w-40 truncate text-sm font-semibold leading-tight text-foreground">
+              {displayName ?? userEmail?.split("@")[0] ?? "Account"}
+            </span>
+            <span className="mt-0.5 block text-xs capitalize text-muted-foreground">
+              {role?.toLowerCase()}
+            </span>
+          </span>
         </span>
       </DropdownMenuTrigger>
 

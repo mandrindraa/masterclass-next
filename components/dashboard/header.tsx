@@ -2,15 +2,16 @@
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useLanguage } from "@/lib/i18n";
-import { PanelLeftClose } from "lucide-react";
+import { Bell, PanelLeftClose } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "../ui/icon";
 import { UserMenu } from "./user-menu";
 
 interface DashboardHeaderProps {
   userEmail?: string;
+  displayName?: string;
   role?: string;
   links: SidebarLink[];
 }
@@ -26,6 +27,29 @@ export function DashboardHeader({
   role,
   links,
 }: DashboardHeaderProps) {
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
+
+  useEffect(() => {
+    if (role !== "ADMIN") return;
+
+    let cancelled = false;
+    fetch("/api/alerts")
+      .then(async (response) => {
+        if (!response.ok) return;
+        const alerts = (await response.json()) as Array<{
+          acknowledged: boolean;
+        }>;
+        if (!cancelled) {
+          setUnreadAlerts(alerts.filter((alert) => !alert.acknowledged).length);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [role]);
+
   return (
     <header className="border-b border-border bg-card">
       <div className="flex min-h-16 items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-6">
@@ -36,7 +60,21 @@ export function DashboardHeader({
           <span className="text-lg font-semibold">Masterclass</span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {role === "ADMIN" && (
+            <Link
+              href="/dashboard/admin/alerts"
+              className="relative flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label={`${unreadAlerts} unread absence alerts`}
+            >
+              <Bell className="size-5" aria-hidden="true" />
+              {unreadAlerts > 0 && (
+                <span className="absolute right-1 top-1 flex min-w-4 h-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-destructive-foreground">
+                  {unreadAlerts > 99 ? "99+" : unreadAlerts}
+                </span>
+              )}
+            </Link>
+          )}
           <LanguageSwitcher />
           <UserMenu userEmail={userEmail} role={role} links={links} />
         </div>

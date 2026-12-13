@@ -3,6 +3,7 @@ import {
     DashboardHeader,
     DashboardSidebar,
 } from "@/components/dashboard/header";
+import { prisma } from "@/lib/prisma";
 import {
     AlertCircle,
     BarChart3,
@@ -31,6 +32,19 @@ export default async function DashboardLayout({
   }
 
   const role = session.user?.role as string;
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      email: true,
+      teacher: { select: { firstName: true, lastName: true } },
+      student: { select: { firstName: true, lastName: true } },
+    },
+  });
+  const person = account?.teacher ?? account?.student;
+  const displayName = person
+    ? `${person.firstName} ${person.lastName}`.trim()
+    : (account?.email?.split("@")[0] ?? session.user?.email?.split("@")[0]);
+
   let navLinks: Array<{ label: string; href: string; icon: React.ReactNode }> =
     [];
 
@@ -144,6 +158,7 @@ export default async function DashboardLayout({
     <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <DashboardHeader
         userEmail={session.user?.email}
+        displayName={displayName}
         role={role}
         links={navLinks}
       />

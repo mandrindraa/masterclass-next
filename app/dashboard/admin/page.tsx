@@ -93,39 +93,45 @@ export default async function AdminDashboard() {
         }
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">
-            Total Teachers
-          </p>
-          <p className="text-3xl font-bold text-primary-foreground">
-            {data.totalTeachers}
-          </p>
-        </Card>
-        <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">
-            Students in Active Year
-          </p>
-          <p className="text-3xl font-bold text-primary-foreground">
-            {data.totalStudents}
-          </p>
-        </Card>
-        <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">
-            Active Classes
-          </p>
-          <p className="text-3xl font-bold text-primary-foreground">
-            {data.activeClasses}
-          </p>
-        </Card>
-        <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">
-            Pending Validations
-          </p>
-          <p className="text-3xl font-bold text-primary-foreground">
-            {data.pendingValidations}
-          </p>
-        </Card>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { label: "Total Teachers", value: data.totalTeachers, icon: Users },
+          {
+            label: "Students in Active Year",
+            value: data.totalStudents,
+            icon: GraduationCap,
+          },
+          {
+            label: "Active Classes",
+            value: data.activeClasses,
+            icon: BookOpen,
+          },
+          {
+            label: "Pending Validations",
+            value: data.pendingValidations,
+            icon: AlertCircle,
+          },
+        ].map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Card key={stat.label} className="relative overflow-hidden p-5">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">
+                    {stat.label}
+                  </p>
+                  <p className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+                    {stat.value}
+                  </p>
+                </div>
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </div>
+              </div>
+              <div className="absolute inset-x-0 bottom-0 h-0.5 bg-linear-to-r from-primary/0 via-primary/50 to-primary/0" />
+            </Card>
+          );
+        })}
       </div>
 
       <section className="space-y-4">
