@@ -33,46 +33,46 @@ export default async function DashboardLayout({
   let navLinks: Array<{ label: string; href: string; icon: React.ReactNode }> =
     [];
 
-  if (role === "SURVEILLANT") {
+  if (role === "ADMIN") {
     navLinks = [
       {
         label: "Overview",
-        href: "/dashboard/surveillant",
+        href: "/dashboard/admin",
         icon: <LayoutDashboard className="h-5 w-5" />,
       },
       {
         label: "Teachers",
-        href: "/dashboard/surveillant/teachers",
+        href: "/dashboard/admin/teachers",
         icon: <Users className="h-5 w-5" />,
       },
       {
         label: "Students",
-        href: "/dashboard/surveillant/students",
+        href: "/dashboard/admin/students",
         icon: <GraduationCap className="h-5 w-5" />,
       },
       {
         label: "Classes",
-        href: "/dashboard/surveillant/classes",
+        href: "/dashboard/admin/classes",
         icon: <BookOpen className="h-5 w-5" />,
       },
       {
         label: "Attendance",
-        href: "/dashboard/surveillant/attendance",
+        href: "/dashboard/admin/attendance",
         icon: <BarChart3 className="h-5 w-5" />,
       },
       {
         label: "Alerts",
-        href: "/dashboard/surveillant/alerts",
+        href: "/dashboard/admin/alerts",
         icon: <AlertCircle className="h-5 w-5" />,
       },
       {
         label: "Report Cards",
-        href: "/dashboard/surveillant/report-cards",
+        href: "/dashboard/admin/report-cards",
         icon: <FileText className="h-5 w-5" />,
       },
       {
         label: "Users",
-        href: "/dashboard/surveillant/users",
+        href: "/dashboard/admin/users",
         icon: <UserRoundCogIcon className="h-5 w-5" />,
       },
     ];

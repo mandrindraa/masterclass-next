@@ -13,7 +13,7 @@ datasource db {
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
 enum Role {
-  SURVEILLANT
+  ADMIN
   TEACHER
   STUDENT
 }
@@ -54,10 +54,10 @@ model User {
   teacher Teacher?
   student Student?
 
-  // Surveillant who validates teachers
+  // Admin who validates teachers
   validatedTeachers Teacher[] @relation("ValidatedBy")
 
-  // Surveillant who records attendance sessions
+  // Admin who records attendance sessions
   attendanceSessions AttendanceSession[] @relation("RecordedBy")
 
   @@map("users")

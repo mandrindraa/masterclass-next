@@ -11,11 +11,11 @@ const stats = async () => {
   }
 }
 
-export default async function SurveillantDashboard() {
+export default async function AdminDashboard() {
   const data = await stats();
   return (
     <div className="space-y-8">
-      <NavTitle h1="Surveillant Dashboard" h2="Welcome to your school management system" />
+      <NavTitle h1="Admin Dashboard" h2="Welcome to your school management system" />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card variant="contrast" className="p-6">

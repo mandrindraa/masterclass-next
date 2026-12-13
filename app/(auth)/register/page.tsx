@@ -81,7 +81,7 @@ export default function RegisterPage() {
           </div>
           <h2 className="text-2xl font-bold mb-2">Registration Successful!</h2>
           <p className="text-muted-foreground mb-6">
-            Your account is pending validation by the school surveillant. You
+            Your account is pending validation by the school administrator. You
             will be notified once it is approved.
           </p>
           <Link href="/login">

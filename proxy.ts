@@ -12,7 +12,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
 const ROLE_PATHS: Record<string, string> = {
-  SURVEILLANT: "/dashboard/surveillant",
+  ADMIN: "/dashboard/admin",
   TEACHER: "/dashboard/teacher",
   STUDENT: "/dashboard/student",
 };
@@ -49,7 +49,7 @@ export async function proxy(req: NextRequest) {
   }
 
   // Role-based path protection
-  if (path.startsWith("/dashboard/surveillant") && role !== "SURVEILLANT") {
+  if (path.startsWith("/dashboard/admin") && role !== "ADMIN") {
     return NextResponse.redirect(
       new URL(
         role ? (ROLE_PATHS[role] ?? "/login") : "/login",

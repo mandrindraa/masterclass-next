@@ -16,6 +16,8 @@ export default async function DashboardPage() {
     redirect("/dashboard/teacher");
   } else if (role === "STUDENT") {
     redirect("/dashboard/student");
+  } else if (role === "ADMIN") {
+    redirect("/dashboard/admin");
   }
 
   redirect("/login");

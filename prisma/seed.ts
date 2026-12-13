@@ -1,6 +1,6 @@
 /**
  * prisma/seed.ts
- * Seeds the database with an initial Surveillant account.
+ * Seeds the database with an initial Admin account.
  * Run with: npx prisma db seed
  */
 
@@ -14,31 +14,31 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log("🌱 Seeding database...");
 
-  // ── Surveillant ────────────────────────────────────────────────────────────
-  const surveillantEmail =
+  // ── Admin ────────────────────────────────────────────────────────────────
+  const adminEmail =
     process.env.SEED_SURVEILLANT_EMAIL ?? "admin@school.mg";
-  const surveillantPassword =
+  const adminPassword =
     process.env.SEED_SURVEILLANT_PASSWORD ?? "Admin@1234!";
 
   const existing = await prisma.user.findUnique({
-    where: { email: surveillantEmail },
+    where: { email: adminEmail },
   });
 
   if (!existing) {
-    const passwordHash = await bcrypt.hash(surveillantPassword, 12);
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
     await prisma.user.create({
       data: {
-        email: surveillantEmail,
+        email: adminEmail,
         passwordHash,
-        role: Role.SURVEILLANT,
+        role: Role.ADMIN,
         status: UserStatus.ACTIVE,
       },
     });
-    console.log(`✅ Created Surveillant: ${surveillantEmail}`);
-    console.log(`   Default password: ${surveillantPassword}`);
+    console.log(`✅ Created Admin: ${adminEmail}`);
+    console.log(`   Default password: ${adminPassword}`);
     console.log("   ⚠️  Change this password immediately after first login!");
   } else {
-    console.log(`ℹ️  Surveillant already exists: ${surveillantEmail}`);
+    console.log(`ℹ️  Admin already exists: ${adminEmail}`);
   }
 
   // ── Sample Academic Year (optional, comment out for production) ────────────

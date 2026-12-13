@@ -20,7 +20,7 @@ import { Suspense, useState } from "react";
 
 const ERROR_MESSAGES: Record<string, string> = {
   CredentialsSignin: "Invalid email or password.",
-  PENDING: "Your account is awaiting validation by the surveillant.",
+  PENDING: "Your account is awaiting validation by the administrator.",
   SUSPENDED: "Your account has been suspended. Please contact the school.",
 };
 
