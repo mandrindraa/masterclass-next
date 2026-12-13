@@ -131,13 +131,20 @@ export function UserManagement({ users }: UserManagementProps) {
     }
   }
 
-
   async function confirmStatusChange() {
     if (!pendingStatusChange) return;
     await patchUser(pendingStatusChange.user.id, {
       status: pendingStatusChange.status,
     });
     setPendingStatusChange(null);
+  }
+
+  async function confirmRoleChange() {
+    if (!pendingRoleChange) return;
+    await patchUser(pendingRoleChange.user.id, {
+      role: pendingRoleChange.role,
+    });
+    setPendingRoleChange(null);
   }
 
   function roleLabel(role: ManagedUser["role"]) {
@@ -147,7 +154,7 @@ export function UserManagement({ users }: UserManagementProps) {
   }
 
   function statusLabel(status: ManagedUser["status"]) {
-    return status.charAt(0) + status.slice(1).toLowerCase();
+    return(0) + status.slice(1).toLowerCase();
   }
 
   return (
