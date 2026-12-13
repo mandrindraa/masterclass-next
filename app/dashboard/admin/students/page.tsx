@@ -36,6 +36,7 @@ export default function StudentsPage() {
     lastName: "",
     email: "",
     birthDate: "",
+    gender: "MALE",
     classId: "",
     academicYearId: "",
   });
@@ -165,6 +166,7 @@ export default function StudentsPage() {
       lastName: "",
       email: "",
       birthDate: "",
+      gender: "MALE",
       classId: "",
       academicYearId: activeYear?.id ?? "",
     });

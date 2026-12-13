@@ -3,12 +3,12 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
 } from "@/components/ui/table";
 import { Loader2, Pencil, Trash2 } from "lucide-react";
 import type { Student } from "./types";
@@ -44,6 +44,7 @@ export function StudentsTable({
               <TableHead className="text-foreground">Email</TableHead>
               <TableHead className="text-foreground">Class</TableHead>
               <TableHead className="text-foreground">Academic Year</TableHead>
+              <TableHead className="text-foreground">Gender</TableHead>
               <TableHead className="text-foreground text-right">
                 Actions
               </TableHead>
@@ -69,6 +70,9 @@ export function StudentsTable({
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {student.academicYear.label}
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {student.gender === "MALE" ? "Male" : "Female"}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">

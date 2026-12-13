@@ -2,12 +2,12 @@ import { Card } from "@/components/ui/card";
 import { NavTitle } from "@/components/ui/nav-title";
 import prisma from "@/lib/prisma";
 import {
-    AlertCircle,
-    BarChart3,
-    BookOpen,
-    CalendarRange,
-    GraduationCap,
-    Users,
+  AlertCircle,
+  BarChart3,
+  BookOpen,
+  CalendarRange,
+  GraduationCap,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -17,19 +17,36 @@ const stats = async () => {
     select: { id: true, label: true },
   });
 
-  const [totalTeachers, totalStudents, activeClasses, pendingValidations] =
-    await Promise.all([
-      prisma.teacher.count(),
-      prisma.student.count({
-        where: activeYear ? { academicYearId: activeYear.id } : undefined,
-      }),
-      prisma.class.count({
-        where: activeYear ? { academicYearId: activeYear.id } : undefined,
-      }),
-      prisma.user.count({
-        where: { status: "PENDING" },
-      }),
-    ]);
+  const [
+    totalTeachers,
+    totalStudents,
+    activeClasses,
+    pendingValidations,
+    genderDistribution,
+  ] = await Promise.all([
+    prisma.teacher.count(),
+    prisma.student.count({
+      where: activeYear ? { academicYearId: activeYear.id } : undefined,
+    }),
+    prisma.class.count({
+      where: activeYear ? { academicYearId: activeYear.id } : undefined,
+    }),
+    prisma.user.count({
+      where: { status: "PENDING" },
+    }),
+    prisma.student.groupBy({
+      by: ["gender"],
+      where: activeYear ? { academicYearId: activeYear.id } : undefined,
+      _count: { gender: true },
+    }),
+  ]);
+
+  const maleStudents =
+    genderDistribution.find((group) => group.gender === "MALE")?._count
+      .gender ?? 0;
+  const femaleStudents =
+    genderDistribution.find((group) => group.gender === "FEMALE")?._count
+      .gender ?? 0;
 
   return {
     activeYear,
@@ -37,6 +54,8 @@ const stats = async () => {
     totalStudents,
     activeClasses,
     pendingValidations,
+    maleStudents,
+    femaleStudents,
   };
 };
 
@@ -161,6 +180,82 @@ export default async function AdminDashboard() {
             );
           })}
         </div>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card className="p-5 lg:col-span-1">
+          <div className="flex items-start justify-between">
+            <div>
+              <h2 className="font-semibold text-foreground">
+                Student distribution
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Male and female students
+              </p>
+            </div>
+            <GraduationCap className="size-5 text-primary" aria-hidden="true" />
+          </div>
+          <div className="mt-6 flex items-center gap-6">
+            {(() => {
+              const total = data.maleStudents + data.femaleStudents;
+              const malePercent = total ? (data.maleStudents / total) * 100 : 0;
+              return (
+                <div
+                  className="relative flex size-32 shrink-0 items-center justify-center rounded-full"
+                  style={{
+                    background: `conic-gradient(var(--primary) 0 ${malePercent}%, oklch(0.62 0.16 210) ${malePercent}% 100%)`,
+                  }}
+                >
+                  <div className="flex size-20 items-center justify-center rounded-full bg-card text-center">
+                    <div>
+                      <p className="text-2xl font-bold text-foreground">
+                        {data.totalStudents}
+                      </p>
+                      <p className="text-xs text-muted-foreground">Students</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+            <div className="min-w-0 flex-1 space-y-4">
+              {[
+                {
+                  label: "Male",
+                  value: data.maleStudents,
+                  color: "bg-primary",
+                },
+                {
+                  label: "Female",
+                  value: data.femaleStudents,
+                  color: "bg-chart-2",
+                },
+              ].map((item) => {
+                const total = data.maleStudents + data.femaleStudents;
+                const percentage = total
+                  ? Math.round((item.value / total) * 100)
+                  : 0;
+                return (
+                  <div key={item.label}>
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        <span
+                          className={`size-2.5 rounded-full ${item.color}`}
+                        />
+                        {item.label}
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {percentage}%
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {item.value} students
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </Card>
       </section>
     </div>
   );

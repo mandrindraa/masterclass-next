@@ -4,6 +4,7 @@ export interface Student {
   lastName: string;
   studentCode: string;
   birthDate: string | null;
+  gender: "MALE" | "FEMALE";
   user: {
     email: string;
     status: string;
@@ -22,6 +23,7 @@ export interface CreateStudentForm {
   lastName: string;
   email: string;
   birthDate: string;
+  gender: "MALE" | "FEMALE";
   classId: string;
   academicYearId: string;
 }

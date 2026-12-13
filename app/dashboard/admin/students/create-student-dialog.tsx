@@ -131,19 +131,37 @@ export function CreateStudentDialog({
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="birthDate" className="text-foreground">
-                  Birth Date
-                </Label>
-                <Input
-                  id="birthDate"
-                  name="birthDate"
-                  type="date"
-                  value={formData.birthDate}
-                  onChange={onFormChange}
-                  autoComplete="bday"
-                  className="bg-muted border-input text-foreground"
-                />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="birthDate" className="text-foreground">
+                    Birth Date
+                  </Label>
+                  <Input
+                    id="birthDate"
+                    name="birthDate"
+                    type="date"
+                    value={formData.birthDate}
+                    onChange={onFormChange}
+                    autoComplete="bday"
+                    className="bg-muted border-input text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="gender" className="text-foreground">
+                    Gender *
+                  </Label>
+                  <select
+                    id="gender"
+                    name="gender"
+                    value={formData.gender}
+                    onChange={onFormChange}
+                    required
+                    className="h-11 w-full rounded-lg border border-input bg-muted px-3 text-base text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+                  >
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                  </select>
+                </div>
               </div>
             </div>
           ) : (

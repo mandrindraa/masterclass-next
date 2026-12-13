@@ -4,7 +4,7 @@
  */
 
 import { auth } from "@/auth";
-import { Prisma, Role } from "@/lib/generated/prisma/client";
+import { Gender, Prisma, Role } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -69,12 +69,33 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { firstName, lastName, email, birthDate, classId, academicYearId } =
-      body;
+    const {
+      firstName,
+      lastName,
+      email,
+      birthDate,
+      gender,
+      classId,
+      academicYearId,
+    } = body;
 
-    if (!firstName || !lastName || !email || !classId || !academicYearId) {
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !gender ||
+      !classId ||
+      !academicYearId
+    ) {
       return NextResponse.json(
         { message: "Missing required fields" },
+        { status: 400 },
+      );
+    }
+
+    if (!Object.values(Gender).includes(gender as Gender)) {
+      return NextResponse.json(
+        { message: "Gender must be either Male or Female" },
         { status: 400 },
       );
     }
@@ -155,6 +176,7 @@ export async function POST(req: NextRequest) {
           lastName,
           studentCode,
           birthDate: birthDate ? new Date(birthDate) : null,
+          gender: gender as Gender,
           classId,
           academicYearId,
         },

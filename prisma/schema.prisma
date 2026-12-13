@@ -18,6 +18,11 @@ enum Role {
   STUDENT
 }
 
+enum Gender {
+  MALE
+  FEMALE
+}
+
 enum UserStatus {
   PENDING
   ACTIVE
@@ -183,6 +188,7 @@ model Student {
   lastName       String       @map("last_name")
   studentCode    String       @unique @map("student_code") // Used to generate QR e.g. STU-2025-00042
   birthDate      DateTime?    @map("birth_date") @db.Date
+  gender         Gender       @default(MALE)
   classId        String       @map("class_id")
   class          Class        @relation(fields: [classId], references: [id])
   academicYearId String       @map("academic_year_id")

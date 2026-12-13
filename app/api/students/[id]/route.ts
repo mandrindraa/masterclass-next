@@ -4,7 +4,7 @@
  */
 
 import { auth } from "@/auth";
-import { Role } from "@/lib/generated/prisma/client";
+import { Gender, Role } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -81,7 +81,15 @@ export async function PATCH(
     }
 
     const body = await req.json();
-    const { firstName, lastName, birthDate, classId, academicYearId } = body;
+    const { firstName, lastName, birthDate, gender, classId, academicYearId } =
+      body;
+
+    if (gender && !Object.values(Gender).includes(gender as Gender)) {
+      return NextResponse.json(
+        { message: "Gender must be either Male or Female" },
+        { status: 400 },
+      );
+    }
 
     // Verify student exists
     const student = await prisma.student.findUnique({
@@ -118,8 +126,7 @@ export async function PATCH(
         ...(firstName && { firstName }),
         ...(lastName && { lastName }),
         ...(birthDate && { birthDate: new Date(birthDate) }),
-        ...(classId && { classId }),
-        ...(academicYearId && { academicYearId }),
+        ...(gender && { gender: gender as Gender }),
       },
       include: {
         user: {
