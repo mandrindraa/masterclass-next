@@ -2,32 +2,12 @@
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NavTitle } from "@/components/ui/nav-title";
-import { AlertCircle, Loader2, Plus, Users } from "lucide-react";
+import { AlertCircle, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-
-interface AcademicYearOption {
-  id: string;
-  label: string;
-  isActive: boolean;
-}
-
-interface SchoolClass {
-  id: string;
-  name: string;
-  level: string;
-  academicYear: { label: string };
-}
+import { ClassesGrid } from "./classes-grid";
+import { CreateClassDialog } from "./create-class-dialog";
+import type { AcademicYearOption, SchoolClass } from "./types";
 
 export default function ClassesPage() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -123,6 +103,11 @@ export default function ClassesPage() {
     }
   }
 
+  function handleCreateOpenChange(open: boolean) {
+    setIsCreateOpen(open);
+    if (!open) setError("");
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -152,128 +137,26 @@ export default function ClassesPage() {
         </Alert>
       )}
 
-      {academicYears.length === 0 && !isLoading ? (
-        <Card className="items-center gap-2 p-6 text-center">
-          <p className="font-medium text-foreground">
-            Create an academic year first
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Every class must belong to an academic year before it can be
-            created.
-          </p>
-        </Card>
-      ) : isLoading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          Loading classes
-        </div>
-      ) : classes.length === 0 ? (
-        <Card className="items-center gap-2 p-8 text-center">
-          <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <Users className="size-5" aria-hidden="true" />
-          </div>
-          <p className="font-medium text-foreground">No classes yet</p>
-          <p className="text-sm text-muted-foreground">
-            Create the first class to start enrolling students.
-          </p>
-        </Card>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {classes.map((schoolClass) => (
-            <Card key={schoolClass.id} className="gap-2 p-4">
-              <h2 className="font-semibold text-foreground">
-                {schoolClass.name}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {schoolClass.level} <span aria-hidden="true">·</span>{" "}
-                {schoolClass.academicYear.label}
-              </p>
-            </Card>
-          ))}
-        </div>
-      )}
+      <ClassesGrid
+        classes={classes}
+        academicYearCount={academicYears.length}
+        loading={isLoading}
+      />
 
-      <Dialog
+      <CreateClassDialog
         open={isCreateOpen}
-        onOpenChange={(open) => {
-          setIsCreateOpen(open);
-          if (!open) setError("");
-        }}
-      >
-        <DialogContent className="bg-card">
-          <DialogHeader>
-            <DialogTitle>Create class</DialogTitle>
-            <DialogDescription>
-              Add a class to an academic year.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={createClass} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="class-name">Class name</Label>
-              <Input
-                id="class-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Terminale A"
-                autoComplete="off"
-                required
-                maxLength={80}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="class-level">Level</Label>
-              <Input
-                id="class-level"
-                value={level}
-                onChange={(event) => setLevel(event.target.value)}
-                placeholder="Terminale"
-                autoComplete="off"
-                required
-                maxLength={80}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="class-academic-year">Academic year</Label>
-              <select
-                id="class-academic-year"
-                value={academicYearId}
-                onChange={(event) => setAcademicYearId(event.target.value)}
-                required
-                className="h-11 w-full rounded-lg border border-input bg-muted px-3 text-base text-foreground md:text-sm"
-              >
-                {academicYears.map((year) => (
-                  <option key={year.id} value={year.id}>
-                    {year.label}
-                    {year.isActive ? " (Active)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="size-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsCreateOpen(false)}
-                disabled={isSaving}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSaving || !academicYearId}>
-                {isSaving && (
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                )}
-                Create Class
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+        onOpenChange={handleCreateOpenChange}
+        name={name}
+        level={level}
+        academicYearId={academicYearId}
+        academicYears={academicYears}
+        error={error}
+        saving={isSaving}
+        onNameChange={setName}
+        onLevelChange={setLevel}
+        onAcademicYearChange={setAcademicYearId}
+        onSubmit={createClass}
+      />
     </div>
   );
 }
