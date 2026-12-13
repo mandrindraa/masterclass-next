@@ -84,7 +84,7 @@ export function CreateAcademicYearDialog({
               className="h-11 w-full rounded-lg border border-input bg-muted px-3 text-base text-foreground md:text-sm"
             >
               <option value="TRIMESTER">Trimester (3 periods)</option>
-              <option value="BIMESTER">Bimester (2 periods)</option>
+              <option value="BIMESTER">Bimester (5 periods)</option>
             </select>
           </div>
 

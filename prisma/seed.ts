@@ -15,14 +15,8 @@ async function main() {
   console.log("🌱 Seeding database...");
 
   // ── Admin ────────────────────────────────────────────────────────────────
-  const adminEmail =
-    process.env.SEED_ADMIN_EMAIL ??
-    process.env.SEED_SURVEILLANT_EMAIL ??
-    "admin@school.mg";
-  const adminPassword =
-    process.env.SEED_ADMIN_PASSWORD ??
-    process.env.SEED_SURVEILLANT_PASSWORD ??
-    "Admin@1234!";
+  const adminEmail = process.env.SEED_ADMIN_EMAIL ?? "admin@school.mg";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD ?? "Admin@1234!";
 
   const existing = await prisma.user.findUnique({
     where: { email: adminEmail },

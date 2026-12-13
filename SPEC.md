@@ -6,7 +6,7 @@
 
 ## 1. Project Overview
 
-A web-based school management system serving three roles: **Surveillant**, **Teacher**, and **Student**. Each school deploys its own isolated instance. The system handles student and teacher lifecycle management, course and grade management (Malagasy /20 system with coefficients), QR-based attendance tracking, and academic period configuration (bimester or trimester per year).
+A web-based school management system serving three roles: **Admin**, **Teacher**, and **Student**. Each school deploys its own isolated instance. The system handles student and teacher lifecycle management, course and grade management (Malagasy /20 system with coefficients), QR-based attendance tracking, and academic period configuration (bimester or trimester per year).
 
 ---
 
@@ -30,7 +30,7 @@ A web-based school management system serving three roles: **Surveillant**, **Tea
 
 ## 3. Roles & Permissions
 
-| Permission | Surveillant | Teacher | Student |
+| Permission | Admin | Teacher | Student |
 |---|:---:|:---:|:---:|
 | Create/manage students | ✅ | ❌ | ❌ |
 | Create/manage teachers | ✅ | ❌ | ❌ |
@@ -57,7 +57,7 @@ erDiagram
         uuid      id         PK
         string    email      UK
         string    password_hash
-        enum      role       "SURVEILLANT | TEACHER | STUDENT"
+        enum      role       "ADMIN | TEACHER | STUDENT"
         enum      status     "PENDING | ACTIVE | SUSPENDED"
         timestamp created_at
         timestamp updated_at
@@ -112,7 +112,7 @@ erDiagram
         string    last_name
         string    phone
         timestamp validated_at   "null = pending"
-        uuid      validated_by   FK "Surveillant user_id"
+        uuid      validated_by   FK "Admin user_id"
     }
 
     TeacherClassSubject {
@@ -177,7 +177,7 @@ erDiagram
         uuid      period_id    FK
         date      date
         enum      slot         "MORNING | AFTERNOON"
-        uuid      recorded_by  FK "Surveillant user_id"
+        uuid      recorded_by  FK "Admin user_id"
         timestamp created_at
     }
 
@@ -236,19 +236,19 @@ erDiagram
 
 ## 5. Authentication & Onboarding Flow
 
-### 5.1 Surveillant
+### 5.1 Admin
 - Created via a **seed script**
 - Always `ACTIVE` from creation.
 
 ### 5.2 Teacher
 1. Teacher registers via `/register` (email + password + personal info).
 2. Account is created with `status = PENDING`.
-3. Surveillant sees pending teachers in the dashboard and **validates** or **rejects**.
+3. Admin sees pending teachers in the dashboard and **validates** or **rejects**.
 4. On validation: `status → ACTIVE`, `validated_at` and `validated_by` are set.
 5. Teacher can now log in.
 
 ### 5.3 Student
-- Students are **created by the Surveillant** (no self-registration). Either by individual creation or bulk import form excel file.
+- Students are **created by the Admin** (no self-registration). Either by individual creation or bulk import form excel file.
 - A `student_code` is auto-generated (e.g., `STU-2025-00042`) and used as the QR code payload.
 - A default password is set and must be changed on first login.
 
@@ -268,7 +268,7 @@ erDiagram
 
 ---
 
-### 6.2 Surveillant Screens (`/dashboard/surveillant/...`)
+### 6.2 Admin Screens (`/dashboard/admin/...`)
 
 #### `/dashboard` — Overview
 - Stats cards: total students, teachers, today's absences, pending validations
@@ -408,7 +408,7 @@ erDiagram
 ## 7. QR Attendance Flow (Detailed)
 
 ```
-Surveillant opens /attendance
+Admin opens /attendance
   → Selects class + date + slot (MORNING or AFTERNOON)
   → Clicks "Start Session"
     → AttendanceSession created in DB
@@ -421,7 +421,7 @@ Surveillant opens /attendance
       → Creates AttendanceRecord { status: PRESENT }
       → Returns student name for confirmation toast
 
-Surveillant clicks "Close Session"
+Admin clicks "Close Session"
   → All students in class WITHOUT an AttendanceRecord get:
       → AttendanceRecord { status: ABSENT }
       → AbsenceAlert created
@@ -479,7 +479,7 @@ A per-student, per-period PDF report card generated server-side using **`@react-
 | Period average | `Σ(score × coeff) / Σ(coeff)` displayed as X/20 |
 | Class rank | Dense rank among all students of the same class and period based on period average. Ties share the same rank (e.g., two students at rank 2 → next rank is 3, not 4) |
 | Attendance summary | Number of missed class |
-| Footer | Generated date, surveillant name/signature placeholder |
+| Footer | Generated date, admin name/signature placeholder |
 
 ### 10.3 Class Rank Computation
 
@@ -522,7 +522,7 @@ User clicks "Download Report Card" (student/period selected)
 
 ### 10.6 New Screens
 
-#### Surveillant & Teacher: `/dashboard/[role]/report-cards`
+#### Admin & Teacher: `/dashboard/[role]/report-cards`
 - Select class → select period → table of students
 - Each row: student name, period average, class rank, **Download PDF** button
 - Batch download button: "Download all PDFs for this class & period" (ZIP via `jszip`)
@@ -557,18 +557,18 @@ User clicks "Download Report Card" (student/period selected)
 | Method | Route | Role | Description |
 |---|---|---|---|
 | POST | `/api/auth/[...nextauth]` | All | NextAuth handler |
-| GET | `/api/students` | Surveillant | List students |
-| POST | `/api/students` | Surveillant | Create student |
-| GET | `/api/students/[id]` | Surveillant | Get student detail |
-| PATCH | `/api/students/[id]` | Surveillant | Update student |
-| GET | `/api/teachers` | Surveillant | List teachers |
-| PATCH | `/api/teachers/[id]/validate` | Surveillant | Validate teacher |
+| GET | `/api/students` | Admin | List students |
+| POST | `/api/students` | Admin | Create student |
+| GET | `/api/students/[id]` | Admin | Get student detail |
+| PATCH | `/api/students/[id]` | Admin | Update student |
+| GET | `/api/teachers` | Admin | List teachers |
+| PATCH | `/api/teachers/[id]/validate` | Admin | Validate teacher |
 | GET | `/api/classes` | All | List classes |
-| POST | `/api/classes` | Surveillant | Create class |
+| POST | `/api/classes` | Admin | Create class |
 | GET | `/api/subjects` | All | List subjects |
-| POST | `/api/subjects` | Surveillant | Create subject |
+| POST | `/api/subjects` | Admin | Create subject |
 | GET | `/api/academic-years` | All | List years |
-| POST | `/api/academic-years` | Surveillant | Create year + periods |
+| POST | `/api/academic-years` | Admin | Create year + periods |
 | GET | `/api/courses` | Teacher, Student | List courses |
 | POST | `/api/courses` | Teacher | Create course |
 | POST | `/api/courses/[id]/materials` | Teacher | Upload file |
@@ -576,12 +576,12 @@ User clicks "Download Report Card" (student/period selected)
 | GET | `/api/files/[...path]` | Auth | Serve protected file |
 | GET | `/api/grades` | Teacher, Student | Get grades |
 | POST | `/api/grades` | Teacher | Save grade batch |
-| POST | `/api/attendance/sessions` | Surveillant | Start session |
-| POST | `/api/attendance/scan` | Surveillant | Record scan |
-| PATCH | `/api/attendance/sessions/[id]/close` | Surveillant | Close session |
-| GET | `/api/attendance/reports` | Surveillant, Teacher | Get report |
-| GET | `/api/alerts` | Surveillant | List alerts |
-| PATCH | `/api/alerts/[id]/ack` | Surveillant | Acknowledge alert |
+| POST | `/api/attendance/sessions` | Admin | Start session |
+| POST | `/api/attendance/scan` | Admin | Record scan |
+| PATCH | `/api/attendance/sessions/[id]/close` | Admin | Close session |
+| GET | `/api/attendance/reports` | Admin, Teacher | Get report |
+| GET | `/api/alerts` | Admin | List alerts |
+| PATCH | `/api/alerts/[id]/ack` | Admin | Acknowledge alert |
 
 ---
 
@@ -594,7 +594,7 @@ User clicks "Download Report Card" (student/period selected)
 │   │   ├── login/page.tsx
 │   │   └── register/page.tsx
 │   ├── dashboard/
-│   │   ├── surveillant/
+│   │   ├── admin/
 │   │   │   ├── page.tsx
 │   │   │   ├── teachers/
 │   │   │   ├── students/
@@ -692,12 +692,12 @@ volumes:
 
 ## 13. Key Design Decisions & Notes
 
-- **No parent/guardian role in v1.** Absence alerts are internal to the surveillant dashboard only.
+- **No parent/guardian role in v1.** Absence alerts are internal to the admin dashboard only.
 - **Report cards are gate-kept by grade completeness.** A PDF cannot be generated until every subject grade is filled for every student in the class for that period — prevents partial bulletins.
 - **Class rank is computed at generation time, never stored.** This avoids stale ranks if a teacher edits a grade after initial entry. The `DENSE_RANK()` window function in PostgreSQL handles ties natively.
-- **Batch PDF download** uses `jszip` to bundle individual PDFs server-side and stream a single `.zip` file — useful for the surveillant printing all bulletins at once.
+- **Batch PDF download** uses `jszip` to bundle individual PDFs server-side and stream a single `.zip` file — useful for the admin printing all bulletins at once.
 - **Period type is per academic year.** Switching from trimester to bimester the next year is fully supported; historical data is unaffected.
 - **Bimester = 5 two-month periods, Trimester = 3 periods (~3.33 months each).** Period boundaries stored explicitly so the UI can label them correctly.
 - **QR payload is `student_code` only** (not a signed JWT) — validation happens server-side. For a kiosk deployment, the scan route should be IP-restricted or use a short-lived session token.
-- **Teacher self-registration** reduces admin burden; the surveillant only needs to validate, not manually enter teacher data.
+- **Teacher self-registration** reduces admin burden; the admin only needs to validate, not manually enter teacher data.
 - **StorageService abstraction** enables a future RustFS/S3 migration with a single dependency swap.

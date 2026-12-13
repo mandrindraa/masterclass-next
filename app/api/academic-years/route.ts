@@ -21,7 +21,7 @@ function parseDate(value: unknown) {
 }
 
 function buildPeriods(periodType: PeriodType, startDate: Date, endDate: Date) {
-  const count = periodType === PeriodType.BIMESTER ? 2 : 3;
+  const count = periodType === PeriodType.BIMESTER ? 5 : 3;
   const startDay = startDate.getTime() / 86_400_000;
   const totalDays = (endDate.getTime() - startDate.getTime()) / 86_400_000 + 1;
 
@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
         data: {
           label: normalizedLabel,
           periodType: periodType as PeriodType,
-          periodCount: periodType === PeriodType.BIMESTER ? 2 : 3,
+          periodCount: periodType === PeriodType.BIMESTER ? 5 : 3,
           startDate,
           endDate,
           isActive,
@@ -168,8 +168,114 @@ export async function PATCH(req: NextRequest) {
     }
 
     const body = (await req.json()) as Record<string, unknown>;
-    const { id, isActive } = body;
-    if (typeof id !== "string" || typeof isActive !== "boolean") {
+    const { id, isActive, periods } = body;
+
+    if (typeof id !== "string") {
+      return NextResponse.json(
+        { message: "Academic year id is required." },
+        { status: 400 },
+      );
+    }
+
+    if (Array.isArray(periods)) {
+      const year = await prisma.academicYear.findUnique({
+        where: { id },
+        include: { periods: true },
+      });
+      if (!year) {
+        return NextResponse.json(
+          { message: "Academic year not found." },
+          { status: 404 },
+        );
+      }
+
+      if (periods.length !== year.periodCount) {
+        return NextResponse.json(
+          {
+            message: `The academic year must contain exactly ${year.periodCount} periods.`,
+          },
+          { status: 400 },
+        );
+      }
+
+      const existingIds = new Set(year.periods.map((period) => period.id));
+      const updates = periods.map((period) => {
+        if (!period || typeof period !== "object") return null;
+        const value = period as Record<string, unknown>;
+        const startDate = parseDate(value.startDate);
+        const endDate = parseDate(value.endDate);
+        const label = typeof value.label === "string" ? value.label.trim() : "";
+        if (
+          typeof value.id !== "string" ||
+          !existingIds.has(value.id) ||
+          !label ||
+          label.length > 80 ||
+          !startDate ||
+          !endDate
+        ) {
+          return null;
+        }
+        if (
+          startDate < year.startDate ||
+          endDate > year.endDate ||
+          startDate > endDate
+        ) {
+          return null;
+        }
+        return { id: value.id, label, startDate, endDate };
+      });
+
+      if (updates.some((update) => update === null)) {
+        return NextResponse.json(
+          {
+            message:
+              "Enter valid period labels and dates within the academic year.",
+          },
+          { status: 400 },
+        );
+      }
+
+      const sortedUpdates = (
+        updates as Array<{
+          id: string;
+          label: string;
+          startDate: Date;
+          endDate: Date;
+        }>
+      ).sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+      for (let index = 1; index < sortedUpdates.length; index += 1) {
+        if (
+          sortedUpdates[index].startDate <= sortedUpdates[index - 1].endDate
+        ) {
+          return NextResponse.json(
+            { message: "Academic year periods must not overlap." },
+            { status: 400 },
+          );
+        }
+      }
+
+      await prisma.$transaction(
+        sortedUpdates.map((period) =>
+          prisma.period.update({
+            where: { id: period.id },
+            data: {
+              label: period.label,
+              startDate: period.startDate,
+              endDate: period.endDate,
+            },
+          }),
+        ),
+      );
+
+      return NextResponse.json(
+        await prisma.academicYear.findUnique({
+          where: { id },
+          include: { periods: { orderBy: { number: "asc" } } },
+        }),
+      );
+    }
+
+    if (typeof isActive !== "boolean") {
       return NextResponse.json(
         { message: "Academic year id and active status are required." },
         { status: 400 },
