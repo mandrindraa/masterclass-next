@@ -10,7 +10,8 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Eye, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { Student } from "./types";
 
 interface StudentsTableProps {
@@ -24,6 +25,8 @@ export function StudentsTable({
   loading,
   onDelete,
 }: StudentsTableProps) {
+  const router = useRouter();
+
   return (
     <Card className="bg-card border-border overflow-hidden">
       {loading ? (
@@ -54,7 +57,8 @@ export function StudentsTable({
             {students.map((student) => (
               <TableRow
                 key={student.id}
-                className="border-border hover:bg-muted"
+                className="border-border hover:bg-muted cursor-pointer"
+                onClick={() => router.push(`/dashboard/admin/students/${student.id}`)}
               >
                 <TableCell className="text-foreground font-medium">
                   {student.firstName} {student.lastName}
@@ -75,20 +79,20 @@ export function StudentsTable({
                   {student.gender === "MALE" ? "Male" : "Female"}
                 </TableCell>
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2" onClick={(event) => event.stopPropagation()}>
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => {}}
-                      disabled
-                      title="Edit coming soon"
+                      onClick={() => router.push(`/dashboard/admin/students/${student.id}`)}
+                      title="View student profile"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Eye className="h-4 w-4" />
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => onDelete(student)}
+                      title="Delete student"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

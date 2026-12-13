@@ -127,6 +127,8 @@ export async function PATCH(
         ...(lastName && { lastName }),
         ...(birthDate && { birthDate: new Date(birthDate) }),
         ...(gender && { gender: gender as Gender }),
+        ...(classId && { classId }),
+        ...(academicYearId && { academicYearId }),
       },
       include: {
         user: {
