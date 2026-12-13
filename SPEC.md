@@ -51,185 +51,185 @@ A web-based school management system serving three roles: **Surveillant**, **Tea
 ```mermaid
 erDiagram
 
-  %% ─── USERS & ROLES ───────────────────────────────────────────
+    %% ─── USERS & ROLES ───────────────────────────────────────────
 
-  User {
-    uuid      id         PK
-    string    email      UK
-    string    password_hash
-    enum      role       "SURVEILLANT | TEACHER | STUDENT"
-    enum      status     "PENDING | ACTIVE | SUSPENDED"
-    timestamp created_at
-    timestamp updated_at
-  }
+    User {
+        uuid      id         PK
+        string    email      UK
+        string    password_hash
+        enum      role       "SURVEILLANT | TEACHER | STUDENT"
+        enum      status     "PENDING | ACTIVE | SUSPENDED"
+        timestamp created_at
+        timestamp updated_at
+    }
 
-  %% ─── SCHOOL STRUCTURE ────────────────────────────────────────
+    %% ─── SCHOOL STRUCTURE ────────────────────────────────────────
 
-  AcademicYear {
-    uuid      id           PK
-    string    label        "e.g. 2024-2025"
-    enum      period_type  "BIMESTER | TRIMESTER"
-    int       period_count "2 or 3 computed from period_type"
-    date      start_date
-    date      end_date
-    bool      is_active
-  }
+    AcademicYear {
+        uuid      id           PK
+        string    label        "e.g. 2024-2025"
+        enum      period_type  "BIMESTER | TRIMESTER"
+        int       period_count "2 or 3 computed from period_type"
+        date      start_date
+        date      end_date
+        bool      is_active
+    }
 
-  Period {
-    uuid      id              PK
-    uuid      academic_year_id FK
-    int       number          "1..5 (bimester) or 1..3 (trimester)"
-    string    label           "e.g. Bimestre 1"
-    date      start_date
-    date      end_date
-  }
+    Period {
+        uuid      id              PK
+        uuid      academic_year_id FK
+        int       number          "1..5 (bimester) or 1..3 (trimester)"
+        string    label           "e.g. Bimestre 1"
+        date      start_date
+        date      end_date
+    }
 
-  Class {
-    uuid      id           PK
-    string    name         "e.g. Terminale A"
-    string    level        "e.g. Première"
-    uuid      academic_year_id FK
-  }
+    Class {
+        uuid      id           PK
+        string    name         "e.g. Terminale A"
+        string    level        "e.g. Première"
+        uuid      academic_year_id FK
+    }
 
-  Subject {
-    uuid      id           PK
-    string    name         "e.g. Mathématiques"
-    int       coefficient  "1..5+"
-  }
+    Subject {
+        uuid      id           PK
+        string    name         "e.g. Mathématiques"
+        int       coefficient  "1..5+"
+    }
 
-  ClassSubject {
-    uuid      id         PK
-    uuid      class_id   FK
-    uuid      subject_id FK
-  }
+    ClassSubject {
+        uuid      id         PK
+        uuid      class_id   FK
+        uuid      subject_id FK
+    }
 
-  %% ─── TEACHER ─────────────────────────────────────────────────
+    %% ─── TEACHER ─────────────────────────────────────────────────
 
-  Teacher {
-    uuid      id             PK
-    uuid      user_id        FK
-    string    first_name
-    string    last_name
-    string    phone
-    timestamp validated_at   "null = pending"
-    uuid      validated_by   FK "Surveillant user_id"
-  }
+    Teacher {
+        uuid      id             PK
+        uuid      user_id        FK
+        string    first_name
+        string    last_name
+        string    phone
+        timestamp validated_at   "null = pending"
+        uuid      validated_by   FK "Surveillant user_id"
+    }
 
-  TeacherClassSubject {
-    uuid      id           PK
-    uuid      teacher_id   FK
-    uuid      class_id     FK
-    uuid      subject_id   FK
-    uuid      academic_year_id FK
-  }
+    TeacherClassSubject {
+        uuid      id           PK
+        uuid      teacher_id   FK
+        uuid      class_id     FK
+        uuid      subject_id   FK
+        uuid      academic_year_id FK
+    }
 
-  %% ─── STUDENT ─────────────────────────────────────────────────
+    %% ─── STUDENT ─────────────────────────────────────────────────
 
-  Student {
-    uuid      id           PK
-    uuid      user_id      FK
-    string    first_name
-    string    last_name
-    string    student_code UK  "Used to generate QR"
-    date      birth_date
-    uuid      class_id     FK
-    uuid      academic_year_id FK
-  }
+    Student {
+        uuid      id           PK
+        uuid      user_id      FK
+        string    first_name
+        string    last_name
+        string    student_code UK  "Used to generate QR"
+        date      birth_date
+        uuid      class_id     FK
+        uuid      academic_year_id FK
+    }
 
-  %% ─── COURSES & MATERIALS ─────────────────────────────────────
+    %% ─── COURSES & MATERIALS ─────────────────────────────────────
 
-  Course {
-    uuid      id             PK
-    uuid      teacher_class_subject_id FK
-    uuid      period_id      FK
-    string    title
-    text      description
-    timestamp created_at
-  }
+    Course {
+        uuid      id             PK
+        uuid      teacher_class_subject_id FK
+        uuid      period_id      FK
+        string    title
+        text      description
+        timestamp created_at
+    }
 
-  CourseMaterial {
-    uuid      id          PK
-    uuid      course_id   FK
-    string    file_name
-    string    file_path   "Relative path in /uploads"
-    string    mime_type
-    int       file_size
-    timestamp uploaded_at
-  }
+    CourseMaterial {
+        uuid      id          PK
+        uuid      course_id   FK
+        string    file_name
+        string    file_path   "Relative path in /uploads"
+        string    mime_type
+        int       file_size
+        timestamp uploaded_at
+    }
 
-  %% ─── GRADES ──────────────────────────────────────────────────
+    %% ─── GRADES ──────────────────────────────────────────────────
 
-  Grade {
-    uuid      id           PK
-    uuid      student_id   FK
-    uuid      teacher_class_subject_id FK
-    uuid      period_id    FK
-    decimal   score        "0.00 – 20.00"
-    text      comment
-    timestamp graded_at
-  }
+    Grade {
+        uuid      id           PK
+        uuid      student_id   FK
+        uuid      teacher_class_subject_id FK
+        uuid      period_id    FK
+        decimal   score        "0.00 – 20.00"
+        text      comment
+        timestamp graded_at
+    }
 
-  %% ─── ATTENDANCE ──────────────────────────────────────────────
+    %% ─── ATTENDANCE ──────────────────────────────────────────────
 
-  AttendanceSession {
-    uuid      id           PK
-    uuid      class_id     FK
-    uuid      period_id    FK
-    date      date
-    enum      slot         "MORNING | AFTERNOON"
-    uuid      recorded_by  FK "Surveillant user_id"
-    timestamp created_at
-  }
+    AttendanceSession {
+        uuid      id           PK
+        uuid      class_id     FK
+        uuid      period_id    FK
+        date      date
+        enum      slot         "MORNING | AFTERNOON"
+        uuid      recorded_by  FK "Surveillant user_id"
+        timestamp created_at
+    }
 
-  AttendanceRecord {
-    uuid      id                    PK
-    uuid      attendance_session_id FK
-    uuid      student_id            FK
-    enum      status                "PRESENT | ABSENT | LATE"
-    timestamp scanned_at
-  }
+    AttendanceRecord {
+        uuid      id                    PK
+        uuid      attendance_session_id FK
+        uuid      student_id            FK
+        enum      status                "PRESENT | ABSENT | LATE"
+        timestamp scanned_at
+    }
 
-  AbsenceAlert {
-    uuid      id                    PK
-    uuid      student_id            FK
-    uuid      attendance_session_id FK
-    bool      acknowledged
-    timestamp sent_at
-  }
+    AbsenceAlert {
+        uuid      id                    PK
+        uuid      student_id            FK
+        uuid      attendance_session_id FK
+        bool      acknowledged
+        timestamp sent_at
+    }
 
-  %% ─── RELATIONSHIPS ───────────────────────────────────────────
+    %% ─── RELATIONSHIPS ───────────────────────────────────────────
 
-  AcademicYear     ||--o{ Period              : "has"
-  AcademicYear     ||--o{ Class               : "has"
-  AcademicYear     ||--o{ TeacherClassSubject  : "scoped to"
-  AcademicYear     ||--o{ Student              : "enrolled in"
+    AcademicYear     ||--o{ Period              : "has"
+    AcademicYear     ||--o{ Class               : "has"
+    AcademicYear     ||--o{ TeacherClassSubject  : "scoped to"
+    AcademicYear     ||--o{ Student              : "enrolled in"
 
-  Class            ||--o{ ClassSubject         : "has"
-  Class            ||--o{ Student              : "has"
-  Class            ||--o{ AttendanceSession     : "has"
+    Class            ||--o{ ClassSubject         : "has"
+    Class            ||--o{ Student              : "has"
+    Class            ||--o{ AttendanceSession     : "has"
 
-  Subject          ||--o{ ClassSubject         : "in"
-  Subject          ||--o{ TeacherClassSubject  : "taught via"
+    Subject          ||--o{ ClassSubject         : "in"
+    Subject          ||--o{ TeacherClassSubject  : "taught via"
 
-  User             ||--o| Teacher              : "is"
-  User             ||--o| Student              : "is"
+    User             ||--o| Teacher              : "is"
+    User             ||--o| Student              : "is"
 
-  Teacher          ||--o{ TeacherClassSubject  : "assigned to"
-  TeacherClassSubject ||--o{ Course            : "has"
-  TeacherClassSubject ||--o{ Grade             : "has"
+    Teacher          ||--o{ TeacherClassSubject  : "assigned to"
+    TeacherClassSubject ||--o{ Course            : "has"
+    TeacherClassSubject ||--o{ Grade             : "has"
 
-  Course           ||--o{ CourseMaterial       : "has"
+    Course           ||--o{ CourseMaterial       : "has"
 
-  Period           ||--o{ Course               : "scoped to"
-  Period           ||--o{ Grade                : "scoped to"
-  Period           ||--o{ AttendanceSession     : "scoped to"
+    Period           ||--o{ Course               : "scoped to"
+    Period           ||--o{ Grade                : "scoped to"
+    Period           ||--o{ AttendanceSession     : "scoped to"
 
-  Student          ||--o{ Grade                : "receives"
-  Student          ||--o{ AttendanceRecord      : "has"
-  Student          ||--o| AbsenceAlert          : "triggers"
+    Student          ||--o{ Grade                : "receives"
+    Student          ||--o{ AttendanceRecord      : "has"
+    Student          ||--o| AbsenceAlert          : "triggers"
 
-  AttendanceSession ||--o{ AttendanceRecord    : "contains"
-  AttendanceRecord  ||--o| AbsenceAlert        : "triggers"
+    AttendanceSession ||--o{ AttendanceRecord    : "contains"
+    AttendanceRecord  ||--o| AbsenceAlert        : "triggers"
 ```
 
 ---

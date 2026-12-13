@@ -8,6 +8,7 @@ import {
     BarChart3,
     BookOpen,
     Briefcase,
+    CalendarRange,
     FileText,
     GraduationCap,
     LayoutDashboard,
@@ -74,6 +75,11 @@ export default async function DashboardLayout({
         label: "Users",
         href: "/dashboard/admin/users",
         icon: <UserRoundCogIcon className="h-5 w-5" />,
+      },
+      {
+        label: "Academic Years",
+        href: "/dashboard/admin/academic-years",
+        icon: <CalendarRange className="h-5 w-5" />,
       },
     ];
   } else if (role === "TEACHER") {
