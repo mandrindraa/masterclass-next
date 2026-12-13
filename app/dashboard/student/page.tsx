@@ -51,13 +51,17 @@ export default async function StudentDashboard() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">General Average</p>
+          <p className="text-primary-foreground/70 text-sm mb-2">
+            General Average
+          </p>
           <p className="text-3xl font-bold text-primary-foreground">
             {average === null ? "--" : `${average.toFixed(2)}/20`}
           </p>
         </Card>
         <Card variant="contrast" className="p-6">
-          <p className="text-primary-foreground/70 text-sm mb-2">Current Period</p>
+          <p className="text-primary-foreground/70 text-sm mb-2">
+            Current Period
+          </p>
           <p className="text-3xl font-bold text-primary-foreground">
             {student.academicYear.periods[0]?.label ?? "--"}
           </p>
@@ -72,7 +76,9 @@ export default async function StudentDashboard() {
 
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">Grade summary</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            Grade summary
+          </h2>
           <Link
             href="/dashboard/student/grades"
             className="text-sm text-foreground hover:text-foreground"
