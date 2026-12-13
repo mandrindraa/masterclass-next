@@ -30,9 +30,11 @@ export interface ClassOption {
   id: string;
   name: string;
   level: string;
+  academicYearId: string;
 }
 
 export interface AcademicYearOption {
   id: string;
   label: string;
+  isActive: boolean;
 }

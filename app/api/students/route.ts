@@ -92,6 +92,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (classExists.academicYearId !== academicYearId) {
+      return NextResponse.json(
+        {
+          message:
+            "The selected class does not belong to the selected academic year",
+        },
+        { status: 400 },
+      );
+    }
+
     // Generate student code: STU-YYYY-NNNNN
     const year = new Date().getFullYear();
     const lastStudent = await prisma.student.findFirst({

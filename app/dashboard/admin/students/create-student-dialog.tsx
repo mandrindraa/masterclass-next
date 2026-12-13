@@ -3,19 +3,19 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle } from "lucide-react";
 import type {
-  AcademicYearOption,
-  ClassOption,
-  CreateStudentForm,
+    AcademicYearOption,
+    ClassOption,
+    CreateStudentForm,
 } from "./types";
 
 interface CreateStudentDialogProps {
@@ -47,6 +47,10 @@ export function CreateStudentDialog({
   onClearError,
   onSubmit,
 }: CreateStudentDialogProps) {
+  const filteredClasses = classes.filter(
+    (schoolClass) => schoolClass.academicYearId === formData.academicYearId,
+  );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card border-border">
@@ -157,7 +161,7 @@ export function CreateStudentDialog({
                   className="h-11 w-full rounded-lg border border-input bg-muted px-3 text-base text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
                 >
                   <option value="">Select a class</option>
-                  {classes.map((schoolClass) => (
+                  {filteredClasses.map((schoolClass) => (
                     <option key={schoolClass.id} value={schoolClass.id}>
                       {schoolClass.name} ({schoolClass.level})
                     </option>
@@ -181,6 +185,7 @@ export function CreateStudentDialog({
                   {academicYears.map((year) => (
                     <option key={year.id} value={year.id}>
                       {year.label}
+                      {year.isActive ? " (Active)" : ""}
                     </option>
                   ))}
                 </select>

@@ -42,9 +42,9 @@ export default async function DashboardLayout({
         icon: <LayoutDashboard className="h-5 w-5" />,
       },
       {
-        label: "Teachers",
-        href: "/dashboard/admin/teachers",
-        icon: <Users className="h-5 w-5" />,
+        label: "Academic Years",
+        href: "/dashboard/admin/academic-years",
+        icon: <CalendarRange className="h-5 w-5" />,
       },
       {
         label: "Students",
@@ -77,9 +77,9 @@ export default async function DashboardLayout({
         icon: <UserRoundCogIcon className="h-5 w-5" />,
       },
       {
-        label: "Academic Years",
-        href: "/dashboard/admin/academic-years",
-        icon: <CalendarRange className="h-5 w-5" />,
+        label: "Teachers",
+        href: "/dashboard/admin/teachers",
+        icon: <Users className="h-5 w-5" />,
       },
     ];
   } else if (role === "TEACHER") {

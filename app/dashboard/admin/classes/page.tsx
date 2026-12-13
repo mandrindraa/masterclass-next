@@ -15,6 +15,7 @@ export default function ClassesPage() {
   const [name, setName] = useState("");
   const [level, setLevel] = useState("");
   const [academicYearId, setAcademicYearId] = useState("");
+  const [filterAcademicYearId, setFilterAcademicYearId] = useState("all");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -39,9 +40,10 @@ export default function ClassesPage() {
         if (!cancelled) {
           setClasses(classData);
           setAcademicYears(yearData);
-          setAcademicYearId(
-            yearData.find((year) => year.isActive)?.id ?? yearData[0]?.id ?? "",
-          );
+          const activeYearId =
+            yearData.find((year) => year.isActive)?.id ?? yearData[0]?.id ?? "";
+          setAcademicYearId(activeYearId);
+          setFilterAcademicYearId(activeYearId || "all");
         }
       } catch (loadError) {
         if (!cancelled) {
@@ -108,6 +110,13 @@ export default function ClassesPage() {
     if (!open) setError("");
   }
 
+  const filteredClasses =
+    filterAcademicYearId === "all"
+      ? classes
+      : classes.filter(
+          (schoolClass) => schoolClass.academicYearId === filterAcademicYearId,
+        );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -137,8 +146,33 @@ export default function ClassesPage() {
         </Alert>
       )}
 
+      {academicYears.length > 0 && (
+        <div className="flex items-center gap-3">
+          <label
+            htmlFor="class-year-filter"
+            className="text-sm font-medium text-foreground"
+          >
+            Academic year
+          </label>
+          <select
+            id="class-year-filter"
+            value={filterAcademicYearId}
+            onChange={(event) => setFilterAcademicYearId(event.target.value)}
+            className="h-11 min-w-48 rounded-lg border border-input bg-muted px-3 text-sm text-foreground"
+          >
+            <option value="all">All academic years</option>
+            {academicYears.map((year) => (
+              <option key={year.id} value={year.id}>
+                {year.label}
+                {year.isActive ? " (Active)" : ""}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <ClassesGrid
-        classes={classes}
+        classes={filteredClasses}
         academicYearCount={academicYears.length}
         loading={isLoading}
       />

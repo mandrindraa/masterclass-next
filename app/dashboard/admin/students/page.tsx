@@ -6,14 +6,14 @@ import { Input } from "@/components/ui/input";
 import { NavTitle } from "@/components/ui/nav-title";
 import { AlertCircle, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { StudentsTable } from "./students-table";
 import { CreateStudentDialog } from "./create-student-dialog";
 import { DeleteStudentDialog } from "./delete-student-dialog";
+import { StudentsTable } from "./students-table";
 import type {
-  AcademicYearOption,
-  ClassOption,
-  CreateStudentForm,
-  Student,
+    AcademicYearOption,
+    ClassOption,
+    CreateStudentForm,
+    Student,
 } from "./types";
 
 export default function StudentsPage() {
@@ -159,13 +159,14 @@ export default function StudentsPage() {
   }
 
   function resetForm() {
+    const activeYear = academicYears.find((year) => year.isActive);
     setFormData({
       firstName: "",
       lastName: "",
       email: "",
       birthDate: "",
       classId: "",
-      academicYearId: "",
+      academicYearId: activeYear?.id ?? "",
     });
     setCreateStep(1);
   }
@@ -174,7 +175,11 @@ export default function StudentsPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === "academicYearId" ? { classId: "" } : {}),
+    }));
   }
 
   const filteredStudents = students.filter((student) =>

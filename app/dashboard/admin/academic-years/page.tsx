@@ -307,7 +307,7 @@ export default function AcademicYearsPage() {
             </p>
             <p className="font-semibold">{activeYear.label}</p>
           </div>
-          <span className="ml-auto rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">
+          <span className="ml-auto rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
             Active
           </span>
         </div>
@@ -369,7 +369,7 @@ export default function AcademicYearsPage() {
                     <span
                       className={
                         year.isActive
-                          ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                          ? "rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
                           : "rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
                       }
                     >

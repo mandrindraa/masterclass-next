@@ -8,5 +8,6 @@ export interface SchoolClass {
   id: string;
   name: string;
   level: string;
-  academicYear: { label: string };
+  academicYearId: string;
+  academicYear: { id: string; label: string };
 }

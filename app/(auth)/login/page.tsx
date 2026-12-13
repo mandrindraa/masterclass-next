@@ -111,7 +111,7 @@ function LoginForm() {
               </div>
 
               {error && (
-                <Alert variant="destructive" className="text-red-600">
+                <Alert variant="destructive" className="text-destructive">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>

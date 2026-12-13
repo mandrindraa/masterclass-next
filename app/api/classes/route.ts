@@ -27,6 +27,7 @@ export async function GET(req: NextRequest) {
       include: {
         academicYear: {
           select: {
+            id: true,
             label: true,
           },
         },
@@ -95,6 +96,7 @@ export async function POST(req: NextRequest) {
       include: {
         academicYear: {
           select: {
+            id: true,
             label: true,
           },
         },
