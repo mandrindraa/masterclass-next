@@ -82,7 +82,8 @@ export default async function TeacherDetailPage({
             {teacher.firstName} {teacher.lastName}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Teacher profile · <span className="font-mono">{teacher.teacherCode}</span>
+            Teacher profile ·{" "}
+            <span className="font-mono">{teacher.teacherCode}</span>
           </p>
         </div>
         <Link
@@ -168,9 +169,7 @@ export default async function TeacherDetailPage({
             </div>
             <div>
               <dt className="text-muted-foreground">Late arrivals</dt>
-              <dd className="mt-1 font-medium text-foreground">
-                {lateCount}
-              </dd>
+              <dd className="mt-1 font-medium text-foreground">{lateCount}</dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Validated</dt>

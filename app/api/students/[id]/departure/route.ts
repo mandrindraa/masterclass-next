@@ -1,9 +1,10 @@
 import { auth } from "@/auth";
 import { Role } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 export async function POST(
+  _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const session = await auth();

@@ -10,7 +10,7 @@ import {
   TableCell,
   TableHead,
   TableHeader,
-  TableRow
+  TableRow,
 } from "@/components/ui/table";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -41,7 +41,7 @@ export function TeacherTable({
   };
 
   const matchesSearch = (teacher: TeacherRow) =>
-    `${teacher.firstName} ${teacher.lastName} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}`
+    `${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
