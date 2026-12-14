@@ -35,6 +35,7 @@ const stats = async () => {
     classEnrollments,
     recentStudents,
     recentSessions,
+    recentTeacherSessions,
     recentAlerts,
   ] = await Promise.all([
     prisma.teacher.count(),
@@ -95,6 +96,17 @@ const stats = async () => {
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
       take: 5,
     }),
+    prisma.teacherAttendanceSession.findMany({
+      select: {
+        id: true,
+        date: true,
+        slot: true,
+        isClosed: true,
+        _count: { select: { records: true } },
+      },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 5,
+    }),
     prisma.absenceAlert.findMany({
       where: { acknowledged: false },
       select: {
@@ -119,6 +131,7 @@ const stats = async () => {
     classEnrollments,
     recentStudents,
     recentSessions,
+    recentTeacherSessions,
     recentAlerts,
   };
 };
@@ -147,6 +160,14 @@ export default async function AdminDashboard() {
       description: `${session.period.label} · ${session.slot.toLowerCase()}`,
       href: "/dashboard/admin/attendance",
       icon: BarChart3,
+    })),
+    ...data.recentTeacherSessions.map((session) => ({
+      id: `teacher-session-${session.id}`,
+      date: session.date,
+      title: `Teacher attendance ${session.isClosed ? "closed" : "open"}`,
+      description: `${session.slot.toLowerCase()} · ${session._count.records} recorded`,
+      href: `/dashboard/admin/attendance/teachers?sessionId=${session.id}`,
+      icon: Users,
     })),
   ]
     .sort((a, b) => b.date.getTime() - a.date.getTime())

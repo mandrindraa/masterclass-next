@@ -5,12 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
 } from "@/components/ui/table";
 import { Eye } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -21,6 +21,7 @@ type TeacherRow = {
   id: string;
   firstName: string;
   lastName: string;
+  teacherCode: string;
   user: { email: string; status: string };
 };
 
@@ -40,7 +41,7 @@ export function TeacherTable({
   };
 
   const matchesSearch = (teacher: TeacherRow) =>
-    `${teacher.firstName} ${teacher.lastName} ${teacher.user.email}`
+    `${teacher.firstName} ${teacher.lastName} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}``${teacher.firstName} ${teacher.lastName} ${teacher.teacherCode} ${teacher.user.email}`
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
 
@@ -56,8 +57,13 @@ export function TeacherTable({
       <TableCell className="text-foreground font-medium">
         {t.firstName} {t.lastName}
       </TableCell>
+      <TableCell className="font-mono text-xs text-muted-foreground">
+        {t.teacherCode}
+      </TableCell>
       <TableCell className="text-muted-foreground">{t.user.email}</TableCell>
-      <TableCell className="text-muted-foreground">{t.user.status}</TableCell>
+      <TableCell className="text-muted-foreground capitalize">
+        {t.user.status.toLowerCase()}
+      </TableCell>
       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
         <div className="flex justify-end gap-2">
           <Button
@@ -103,6 +109,7 @@ export function TeacherTable({
             <TableHeader>
               <TableRow className="border-border">
                 <TableHead className="text-foreground">Name</TableHead>
+                <TableHead className="text-foreground">QR Code</TableHead>
                 <TableHead className="text-foreground">Email</TableHead>
                 <TableHead className="text-foreground">Status</TableHead>
                 <TableHead className="text-foreground text-right">
@@ -116,7 +123,7 @@ export function TeacherTable({
               ) : (
                 <TableRow className="border-border">
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="text-center text-muted-foreground py-6"
                   >
                     No teacher pending for validation
@@ -144,6 +151,7 @@ export function TeacherTable({
             <TableHeader>
               <TableRow className="border-border">
                 <TableHead className="text-foreground">Name</TableHead>
+                <TableHead className="text-foreground">QR Code</TableHead>
                 <TableHead className="text-foreground">Email</TableHead>
                 <TableHead className="text-foreground">Status</TableHead>
                 <TableHead className="text-foreground text-right" />
@@ -155,7 +163,7 @@ export function TeacherTable({
               ) : (
                 <TableRow className="border-border">
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="text-center text-muted-foreground py-6"
                   >
                     No teachers found

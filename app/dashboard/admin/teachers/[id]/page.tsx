@@ -2,18 +2,27 @@
 import { auth } from "@/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  formatAttendanceDate,
+  formatAttendanceTime,
+  getAttendanceStatusBadgeClass,
+} from "@/lib/attendance-ui";
 import { Role } from "@/lib/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   ArrowLeft,
-  BookOpen,
+  CalendarCheck2,
   CalendarDays,
+  Download,
   Mail,
+  QrCode,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import QRCode from "qrcode";
 
 export default async function TeacherDetailPage({
   params,
@@ -29,16 +38,13 @@ export default async function TeacherDetailPage({
     include: {
       user: { select: { email: true, status: true, createdAt: true } },
       validator: { select: { email: true } },
-      teacherClassSubjects: {
+      attendanceRecords: {
         include: {
-          class: true,
-          subject: true,
-          academicYear: true,
-          _count: { select: { courses: true, grades: true } },
+          attendanceSession: true,
         },
         orderBy: [
-          { academicYear: { startDate: "desc" } },
-          { class: { name: "asc" } },
+          { attendanceSession: { date: "desc" } },
+          { scannedAt: "desc" },
         ],
       },
     },
@@ -46,41 +52,59 @@ export default async function TeacherDetailPage({
 
   if (!teacher) notFound();
 
-  const courseCount = teacher.teacherClassSubjects.reduce(
-    (sum, assignment) => sum + assignment._count.courses,
-    0,
-  );
-  const gradeCount = teacher.teacherClassSubjects.reduce(
-    (sum, assignment) => sum + assignment._count.grades,
-    0,
-  );
+  const totalAttendance = teacher.attendanceRecords.length;
+  const presentCount = teacher.attendanceRecords.filter(
+    (record) => record.status === "PRESENT",
+  ).length;
+  const absentCount = teacher.attendanceRecords.filter(
+    (record) => record.status === "ABSENT",
+  ).length;
+  const lateCount = teacher.attendanceRecords.filter(
+    (record) => record.status === "LATE",
+  ).length;
+  const departureCount = teacher.attendanceRecords.filter(
+    (record) => record.leftAt !== null,
+  ).length;
+  const attendanceRate = totalAttendance
+    ? Math.round(((presentCount + lateCount) / totalAttendance) * 100)
+    : null;
+
+  const qrDataUrl = await QRCode.toDataURL(teacher.teacherCode, {
+    margin: 2,
+    width: 220,
+  });
 
   return (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <div className="flex justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
           <h1 className="text-3xl font-bold text-foreground">
             {teacher.firstName} {teacher.lastName}
           </h1>
-          <Link
-            href="/dashboard/admin/teachers"
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to teachers
-          </Link>
+          <p className="text-sm text-muted-foreground">
+            Teacher profile · <span className="font-mono">{teacher.teacherCode}</span>
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Teacher profile · Read-only
-        </p>
+        <Link
+          href="/dashboard/admin/teachers"
+          className={buttonVariants({ variant: "outline" })}
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to teachers
+        </Link>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {[
           ["Account status", teacher.user.status.toLowerCase()],
-          ["Assignments", String(teacher.teacherClassSubjects.length)],
-          ["Courses", String(courseCount)],
-          ["Grades", String(gradeCount)],
+          [
+            "Attendance rate",
+            attendanceRate === null ? "—" : `${attendanceRate}%`,
+          ],
+          ["Sessions", String(totalAttendance)],
+          ["Present", String(presentCount)],
+          ["Absent", String(absentCount)],
+          ["Departures", String(departureCount)],
         ].map(([label, value]) => (
           <Card key={label} className="bg-muted border-border p-5">
             <p className="text-sm text-muted-foreground">{label}</p>
@@ -91,7 +115,7 @@ export default async function TeacherDetailPage({
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Card className="bg-card border-border p-6">
           <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
             <UserRound className="h-5 w-5" />
@@ -111,10 +135,16 @@ export default async function TeacherDetailPage({
               </dd>
             </div>
             <div className="sm:col-span-2">
+              <dt className="text-muted-foreground">Teacher QR Code</dt>
+              <dd className="mt-1 font-mono font-medium text-foreground">
+                {teacher.teacherCode}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
               <dt className="text-muted-foreground">Email</dt>
               <dd className="mt-1 flex items-center gap-2 font-medium text-foreground">
-                <Mail className="h-4 w-4" />
-                {teacher.user.email}
+                <Mail className="h-4 w-4 shrink-0" />
+                <span className="truncate">{teacher.user.email}</span>
               </dd>
             </div>
           </dl>
@@ -137,67 +167,133 @@ export default async function TeacherDetailPage({
               </dd>
             </div>
             <div>
+              <dt className="text-muted-foreground">Late arrivals</dt>
+              <dd className="mt-1 font-medium text-foreground">
+                {lateCount}
+              </dd>
+            </div>
+            <div>
               <dt className="text-muted-foreground">Validated</dt>
               <dd className="mt-1 font-medium text-foreground">
                 {teacher.validatedAt
-                  ? teacher.validatedAt.toISOString().slice(0, 10)
+                  ? formatAttendanceDate(teacher.validatedAt)
                   : "Not validated"}
               </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Validated by</dt>
-              <dd className="mt-1 font-medium text-foreground">
+              <dd className="mt-1 truncate font-medium text-foreground">
                 {teacher.validator?.email || "—"}
               </dd>
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <dt className="text-muted-foreground">Account created</dt>
               <dd className="mt-1 flex items-center gap-2 font-medium text-foreground">
                 <CalendarDays className="h-4 w-4" />
-                {teacher.user.createdAt.toISOString().slice(0, 10)}
+                {formatAttendanceDate(teacher.user.createdAt)}
               </dd>
             </div>
           </dl>
         </Card>
+
+        <Card className="bg-card border-border p-6">
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-foreground">
+            <QrCode className="h-5 w-5" />
+            QR Identity Badge
+          </h2>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <div className="rounded-lg border border-border bg-background p-2">
+              <Image
+                src={qrDataUrl}
+                alt={`QR code for ${teacher.teacherCode}`}
+                width={144}
+                height={144}
+                className="size-36"
+                unoptimized
+              />
+            </div>
+            <p className="font-mono text-xs text-muted-foreground">
+              {teacher.teacherCode}
+            </p>
+            <a
+              href={qrDataUrl}
+              download={`${teacher.teacherCode}-qr.png`}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Download QR
+            </a>
+          </div>
+        </Card>
       </div>
 
       <Card className="overflow-hidden bg-card border-border">
-        <div className="border-b border-border p-5">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-            <BookOpen className="h-5 w-5" />
-            Teaching assignments
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-5">
+          <div>
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
+              <CalendarCheck2 className="h-5 w-5" />
+              Attendance Records
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Dedicated arrival, status, and departure history for this teacher
+            </p>
+          </div>
+          <Link
+            href="/dashboard/admin/attendance"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Manage attendance sessions
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border text-muted-foreground">
               <tr>
-                <th className="px-5 py-3">Academic year</th>
-                <th className="px-5 py-3">Class</th>
-                <th className="px-5 py-3">Subject</th>
-                <th className="px-5 py-3">Courses</th>
-                <th className="px-5 py-3">Grades</th>
+                <th className="px-5 py-3">Date</th>
+                <th className="px-5 py-3">Slot</th>
+                <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Arrival</th>
+                <th className="px-5 py-3">Departure</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {teacher.teacherClassSubjects.map((assignment) => (
-                <tr key={assignment.id} className="text-foreground">
-                  <td className="px-5 py-3">{assignment.academicYear.label}</td>
-                  <td className="px-5 py-3">
-                    {assignment.class.name} · {assignment.class.level}
+              {teacher.attendanceRecords.map((record) => (
+                <tr key={record.id} className="text-foreground">
+                  <td className="px-5 py-3 font-medium">
+                    <Link
+                      href={`/dashboard/admin/attendance/teachers?sessionId=${record.attendanceSessionId}`}
+                      className="hover:underline"
+                    >
+                      {formatAttendanceDate(record.attendanceSession.date)}
+                    </Link>
                   </td>
-                  <td className="px-5 py-3">{assignment.subject.name}</td>
-                  <td className="px-5 py-3">{assignment._count.courses}</td>
-                  <td className="px-5 py-3">{assignment._count.grades}</td>
+                  <td className="px-5 py-3 capitalize">
+                    {record.attendanceSession.slot.toLowerCase()}
+                  </td>
+                  <td className="px-5 py-3">
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${getAttendanceStatusBadgeClass(record.status)}`}
+                    >
+                      {record.status.toLowerCase()}
+                    </span>
+                  </td>
+                  <td className="px-5 py-3 text-muted-foreground">
+                    {record.status === "ABSENT"
+                      ? "—"
+                      : formatAttendanceTime(record.scannedAt)}
+                  </td>
+                  <td className="px-5 py-3 text-muted-foreground">
+                    {formatAttendanceTime(record.leftAt)}
+                  </td>
                 </tr>
               ))}
-              {teacher.teacherClassSubjects.length === 0 && (
+              {teacher.attendanceRecords.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}
                     className="px-5 py-8 text-center text-muted-foreground"
                   >
-                    No teaching assignments yet.
+                    No attendance records found.
                   </td>
                 </tr>
               )}

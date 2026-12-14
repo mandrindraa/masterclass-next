@@ -30,6 +30,7 @@ export interface ProfileData {
   teacher: {
     firstName: string;
     lastName: string;
+    teacherCode: string;
     phone: string | null;
     validatedAt: string | null;
   } | null;
@@ -110,6 +111,22 @@ export function ProfileForm({ profile }: { profile: ProfileData }) {
           <p className="text-muted-foreground text-sm">
             {profile.role.toLowerCase()}
           </p>
+          {profile.teacher && (
+            <div className="mt-5 w-full space-y-2 border-t border-border pt-4 text-left">
+              <div>
+                <span className="text-muted-foreground">Teacher QR code</span>
+                <p className="font-mono font-medium">
+                  {profile.teacher.teacherCode}
+                </p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Validation</span>
+                <p className="font-medium">
+                  {profile.teacher.validatedAt ? "Validated" : "Pending"}
+                </p>
+              </div>
+            </div>
+          )}
           {profile.student && (
             <div className="mt-5 w-full space-y-2 border-t border-border pt-4 text-left">
               <div>

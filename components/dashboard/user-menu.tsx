@@ -12,7 +12,7 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import { LogOut, Menu, Moon, Sun, User } from "lucide-react";
 import { signOut } from "next-auth/react";
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 

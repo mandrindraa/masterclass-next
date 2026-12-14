@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { EditStudentDialog } from "./edit-student-dialog";
+import { RecordDepartureButton } from "./record-departure-button";
 
 export default async function StudentDetailPage({
   params,
@@ -68,6 +69,10 @@ export default async function StudentDetailPage({
   const attendanceRate = attendanceTotal
     ? Math.round(((present + late) / attendanceTotal) * 100)
     : null;
+  const activeCheckIn = student.attendanceRecords.find(
+    (record) => record.leftAt === null,
+  );
+  const latestDeparture = student.attendanceRecords[0]?.leftAt ?? null;
 
   const gradeAverage = student.grades.length
     ? student.grades.reduce((sum, grade) => sum + Number(grade.score), 0) /
@@ -93,6 +98,11 @@ export default async function StudentDetailPage({
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to students
           </Link>
+          <RecordDepartureButton
+            studentId={student.id}
+            leftAt={latestDeparture?.toISOString() ?? null}
+            hasActiveRecord={Boolean(activeCheckIn)}
+          />
           <EditStudentDialog
             student={{
               id: student.id,
@@ -280,6 +290,7 @@ export default async function StudentDetailPage({
                 <th className="px-5 py-3">Period</th>
                 <th className="px-5 py-3">Slot</th>
                 <th className="px-5 py-3">Status</th>
+                <th className="px-5 py-3">Departure</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -294,15 +305,20 @@ export default async function StudentDetailPage({
                   <td className="px-5 py-3 capitalize">
                     {record.attendanceSession.slot.toLowerCase()}
                   </td>
-                  <td className="px-5 py-3 font-medium">
+                  <td className="px-5 py-3 font-medium capitalize">
                     {record.status.toLowerCase()}
+                  </td>
+                  <td className="px-5 py-3 text-muted-foreground">
+                    {record.leftAt
+                      ? record.leftAt.toISOString().slice(11, 16)
+                      : "—"}
                   </td>
                 </tr>
               ))}
               {student.attendanceRecords.length === 0 && (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="px-5 py-8 text-center text-muted-foreground"
                   >
                     No attendance records.

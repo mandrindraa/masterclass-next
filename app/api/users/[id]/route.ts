@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { Role, UserStatus } from "@/lib/generated/prisma/client";
+import { generateIdentityCode } from "@/lib/identity-code";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -55,6 +56,7 @@ export async function PATCH(
           userId: user.id,
           firstName,
           lastName,
+          teacherCode: generateIdentityCode("TCH"),
         },
       });
     }

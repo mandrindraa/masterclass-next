@@ -23,6 +23,7 @@ export default async function ProfilePage() {
         select: {
           firstName: true,
           lastName: true,
+          teacherCode: true,
           phone: true,
           validatedAt: true,
         },

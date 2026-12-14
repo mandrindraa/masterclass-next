@@ -5,6 +5,7 @@
 
 import { auth } from "@/auth";
 import { Gender, Prisma, Role } from "@/lib/generated/prisma/client";
+import { generateIdentityCode } from "@/lib/identity-code";
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -123,28 +124,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Generate student code: STU-YYYY-NNNNN
-    const year = new Date().getFullYear();
-    const lastStudent = await prisma.student.findFirst({
-      where: {
-        studentCode: {
-          startsWith: `STU-${year}`,
-        },
-      },
-      orderBy: {
-        studentCode: "desc",
-      },
-    });
-
-    let nextNumber = 1;
-    if (lastStudent) {
-      const match = lastStudent.studentCode.match(/STU-\d+-(\d+)/);
-      if (match) {
-        nextNumber = parseInt(match[1]) + 1;
-      }
-    }
-
-    const studentCode = `STU-${year}-${String(nextNumber).padStart(5, "0")}`;
+    // Generate collision-resistant student QR code: STU-YYYY-XXXXXX
+    const studentCode = generateIdentityCode("STU");
 
     // Check if email already exists in User table
     const existingUser = await prisma.user.findUnique({

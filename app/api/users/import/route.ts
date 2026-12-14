@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { Role, UserStatus } from "@/lib/generated/prisma/client";
+import { generateIdentityCode } from "@/lib/identity-code";
 import { prisma } from "@/lib/prisma";
 import { parse } from "csv-parse/sync";
 import { NextResponse } from "next/server";
@@ -243,16 +244,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const year = new Date().getFullYear();
-    const latestStudent = await prisma.student.findFirst({
-      where: { studentCode: { startsWith: `STU-${year}-` } },
-      orderBy: { studentCode: "desc" },
-      select: { studentCode: true },
-    });
-    const lastCodeNumber = latestStudent?.studentCode.match(/STU-\d+-(\d+)/);
-    let nextCodeNumber = lastCodeNumber ? Number(lastCodeNumber[1]) + 1 : 1;
-
     await prisma.$transaction(async (transaction) => {
+      const batchCodes = new Set<string>();
+      const nextUniqueCode = (prefix: "STU" | "TCH") => {
+        let code = generateIdentityCode(prefix);
+        while (batchCodes.has(code)) {
+          code = generateIdentityCode(prefix);
+        }
+        batchCodes.add(code);
+        return code;
+      };
+
       for (const row of rows) {
         const user = await transaction.user.create({
           data: {
@@ -265,14 +267,12 @@ export async function POST(request: Request) {
         });
 
         if (row.role === Role.STUDENT) {
-          const studentCode = `STU-${year}-${String(nextCodeNumber).padStart(5, "0")}`;
-          nextCodeNumber += 1;
           await transaction.student.create({
             data: {
               userId: user.id,
               firstName: row.firstName,
               lastName: row.lastName,
-              studentCode,
+              studentCode: nextUniqueCode("STU"),
               birthDate: row.birthDate,
               classId: row.classId,
               academicYearId: row.academicYearId,
@@ -284,6 +284,7 @@ export async function POST(request: Request) {
               userId: user.id,
               firstName: row.firstName,
               lastName: row.lastName,
+              teacherCode: nextUniqueCode("TCH"),
             },
           });
         }

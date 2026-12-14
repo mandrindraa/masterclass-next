@@ -9,10 +9,12 @@ import {
     BarChart3,
     BookOpen,
     Briefcase,
+    CalendarCheck2,
     CalendarRange,
     FileText,
     GraduationCap,
     LayoutDashboard,
+    QrCode,
     UserRoundCogIcon,
     Users,
 } from "lucide-react";
@@ -102,6 +104,16 @@ export default async function DashboardLayout({
         label: "Overview",
         href: "/dashboard/teacher",
         icon: <LayoutDashboard className="h-5 w-5" />,
+      },
+      {
+        label: "Attendance",
+        href: "/dashboard/teacher/attendance",
+        icon: <CalendarCheck2 className="h-5 w-5" />,
+      },
+      {
+        label: "My QR Code",
+        href: "/dashboard/teacher/qr-code",
+        icon: <QrCode className="h-5 w-5" />,
       },
       {
         label: "Courses",

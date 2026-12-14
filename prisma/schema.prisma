@@ -64,6 +64,8 @@ model User {
 
   // Admin who records attendance sessions
   attendanceSessions AttendanceSession[] @relation("RecordedBy")
+  teacherAttendanceSessions TeacherAttendanceSession[] @relation("TeacherAttendanceRecordedBy")
+  studentDepartures AttendanceRecord[] @relation("StudentDepartureRecordedBy")
 
   @@map("users")
 }
@@ -150,12 +152,16 @@ model Teacher {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName   String    @map("first_name")
   lastName    String    @map("last_name")
+  teacherCode String    @unique @map("teacher_code") // Used to generate QR e.g. TCH-2025-XXXXXX
   phone       String?
   validatedAt DateTime? @map("validated_at")
   validatedBy String?   @map("validated_by")
   validator   User?     @relation("ValidatedBy", fields: [validatedBy], references: [id])
 
   teacherClassSubjects TeacherClassSubject[]
+
+  // Attendance records for teacher's sessions
+  attendanceRecords TeacherAttendanceRecord[]
 
   @@map("teachers")
 }
@@ -278,6 +284,9 @@ model AttendanceRecord {
   student             Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
   status              AttendanceStatus
   scannedAt           DateTime          @default(now()) @map("scanned_at")
+  leftAt              DateTime?         @map("left_at")
+  leftRecordedBy      String?           @map("left_recorded_by")
+  departureRecorder   User?             @relation("StudentDepartureRecordedBy", fields: [leftRecordedBy], references: [id])
 
   absenceAlert AbsenceAlert?
 
@@ -295,4 +304,35 @@ model AbsenceAlert {
   sentAt              DateTime         @default(now()) @map("sent_at")
 
   @@map("absence_alerts")
+}
+
+// ─── Teacher Attendance ───────────────────────────────────────────────────────
+
+model TeacherAttendanceSession {
+  id         String         @id @default(uuid())
+  date       DateTime       @db.Date
+  slot       AttendanceSlot
+  recordedBy String         @map("recorded_by")
+  recorder   User           @relation("TeacherAttendanceRecordedBy", fields: [recordedBy], references: [id])
+  isClosed   Boolean        @default(false) @map("is_closed")
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  records TeacherAttendanceRecord[]
+
+  @@unique([date, slot])
+  @@map("teacher_attendance_sessions")
+}
+
+model TeacherAttendanceRecord {
+  id                  String                  @id @default(uuid())
+  attendanceSessionId String                  @map("attendance_session_id")
+  attendanceSession   TeacherAttendanceSession @relation(fields: [attendanceSessionId], references: [id], onDelete: Cascade)
+  teacherId           String                  @map("teacher_id")
+  teacher             Teacher                 @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  status              AttendanceStatus
+  scannedAt           DateTime                @default(now()) @map("scanned_at")
+  leftAt              DateTime?               @map("left_at")
+
+  @@unique([attendanceSessionId, teacherId])
+  @@map("teacher_attendance_records")
 }

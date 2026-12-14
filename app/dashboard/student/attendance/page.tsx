@@ -59,6 +59,7 @@ export default async function AttendancePage() {
               <th className="px-4 py-3">Period</th>
               <th className="px-4 py-3">Slot</th>
               <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Departure</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -76,17 +77,18 @@ export default async function AttendancePage() {
                 <td className="px-4 py-3 capitalize">
                   {record.attendanceSession.slot.toLowerCase()}
                 </td>
-                <td
-                  className={`px-4 py-3 font-medium ${record.status === "PRESENT" ? "text-foreground" : record.status === "ABSENT" ? "text-foreground" : "text-foreground"}`}
-                >
+                <td className="px-4 py-3 font-medium capitalize text-foreground">
                   {record.status.toLowerCase()}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {record.leftAt ? record.leftAt.toISOString().slice(11, 16) : "—"}
                 </td>
               </tr>
             ))}
             {student.attendanceRecords.length === 0 && (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="px-4 py-8 text-center text-muted-foreground"
                 >
                   No attendance records yet.
